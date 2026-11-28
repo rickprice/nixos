@@ -4,86 +4,124 @@
 # directly via rustls using the cert tailscale-cert.nix issues to
 # /var/lib/tailscale-certs.
 #
-# DB access: a Postgres role of the same name as the OS user, so the
-# postgresql module's default pg_hba.conf ("local all all peer") authenticates
-# it over the Unix socket with no password anywhere.
+# Two instances run side by side on fwork: prod on 443 against its own
+# checkout/DB, dev on 8443 against a separate checkout/DB. Both share the one
+# Postgres instance (just different databases/roles) and the one Tailscale
+# cert (the cert is per-hostname, not per-port, so both ports present it).
 #
 # Not Nix-packaged: this just execs the binary from a normal `cargo build
-# --release` in the checkout. Re-running that build and `systemctl restart
-# media-calendar-manager` is how a code change gets deployed -- this is a
-# personal dev webapp, not something that needs a reproducible Nix derivation
-# of the Rust build.
+# --release` in each checkout. Re-running that build and `systemctl restart
+# media-calendar-manager[-dev]` is how a code change gets deployed -- this is
+# a personal dev webapp, not something that needs a reproducible Nix
+# derivation of the Rust build.
 _:
 let
-  projectDir = "/home/fprice/Documents/Personal/personal_repo/media-calendar-manager";
+  mkInstance =
+    {
+      name,
+      user,
+      projectDir,
+      port,
+      dbName,
+    }:
+    {
+      users.groups.${user} = { };
+      users.users.${user} = {
+        isSystemUser = true;
+        group = user;
+        extraGroups = [ "tailscale-certs" ];
+        description = "${name} webapp service account";
+      };
+
+      # /home/fprice is 0700, so this service account can't otherwise
+      # traverse into it to exec the built binary. This grants that one user
+      # execute-only (traversal) access to that one directory -- everything
+      # below it is already 0755, and this doesn't grant read/list on
+      # /home/fprice itself.
+      #
+      # The explicit mask entry is load-bearing: /home/fprice's group
+      # permission bits are `---`, so the ACL mask defaults to `---` too,
+      # which silently caps the named-user entry's effective permission to
+      # `---` regardless of what it says -- `getfacl` showed exactly this
+      # ("u:media_calendar_manager:--x #effective:---"). Raising the mask to
+      # `x` is what actually makes the entry effective.
+      systemd.tmpfiles.rules = [
+        "A+ /home/fprice - - - - u:${user}:X,m::x"
+      ];
+
+      services.postgresql = {
+        ensureDatabases = [ dbName ];
+        ensureUsers = [
+          {
+            name = user;
+            ensureDBOwnership = true;
+          }
+        ];
+      };
+
+      systemd.services.${name} = {
+        description = "Media Calendar Manager web app (${name})";
+        after = [
+          "postgresql.service"
+          "tailscale-cert.service"
+          "network-online.target"
+        ];
+        requires = [ "postgresql.service" ];
+        wants = [
+          "tailscale-cert.service"
+          "network-online.target"
+        ];
+        wantedBy = [ "multi-user.target" ];
+
+        environment = {
+          DATABASE_URL = "postgres:///${dbName}?host=/run/postgresql";
+          TLS_CERT_PATH = "/var/lib/tailscale-certs/cert.pem";
+          TLS_KEY_PATH = "/var/lib/tailscale-certs/key.pem";
+          PORT = toString port;
+        };
+
+        serviceConfig = {
+          Type = "simple";
+          User = user;
+          Group = user;
+          WorkingDirectory = projectDir;
+          ExecStart = "${projectDir}/target/release/media-calendar-manager";
+          Restart = "on-failure";
+          RestartSec = 5;
+
+          # Binding a port < 1024 as a non-root user needs this one
+          # capability; harmless to grant it even to the dev instance on
+          # 8443, which doesn't need it.
+          AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
+          CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
+          NoNewPrivileges = true;
+        };
+      };
+    };
 in
 {
-  users.groups.media_calendar_manager = { };
-  users.users.media_calendar_manager = {
-    isSystemUser = true;
-    group = "media_calendar_manager";
-    extraGroups = [ "tailscale-certs" ];
-    description = "media-calendar-manager webapp service account";
-  };
-
-  # /home/fprice is 0700, so media_calendar_manager can't otherwise traverse
-  # into it to exec the built binary. This grants that one user execute-only
-  # (traversal) access to that one directory -- everything below it is
-  # already 0755, and this doesn't grant read/list on /home/fprice itself.
-  #
-  # The explicit mask entry is load-bearing: /home/fprice's group permission
-  # bits are `---`, so the ACL mask defaults to `---` too, which silently caps
-  # the named-user entry's effective permission to `---` regardless of what
-  # it says -- `getfacl` showed exactly this ("u:media_calendar_manager:--x
-  # #effective:---"). Raising the mask to `x` is what actually makes the
-  # entry effective.
-  systemd.tmpfiles.rules = [
-    "A+ /home/fprice - - - - u:media_calendar_manager:X,m::x"
+  imports = [
+    (mkInstance {
+      name = "media-calendar-manager";
+      user = "media_calendar_manager";
+      projectDir = "/home/fprice/Documents/Personal/personal_repo/media-calendar-manager";
+      port = 443;
+      dbName = "media_calendar_manager";
+    })
+    (mkInstance {
+      name = "media-calendar-manager-dev";
+      user = "media_calendar_manager_dev";
+      projectDir = "/home/fprice/Documents/Personal/personal_repo/media-calendar-manager-dev";
+      port = 8443;
+      dbName = "media_calendar_manager_dev";
+    })
   ];
 
-  services.postgresql = {
-    ensureDatabases = [ "media_calendar_manager" ];
-    ensureUsers = [
-      {
-        name = "media_calendar_manager";
-        ensureDBOwnership = true;
-      }
-    ];
-  };
-
-  systemd.services.media-calendar-manager = {
-    description = "Media Calendar Manager web app";
-    after = [
-      "postgresql.service"
-      "tailscale-cert.service"
-      "network-online.target"
-    ];
-    requires = [ "postgresql.service" ];
-    wants = [
-      "tailscale-cert.service"
-      "network-online.target"
-    ];
-    wantedBy = [ "multi-user.target" ];
-
-    environment = {
-      DATABASE_URL = "postgres:///media_calendar_manager?host=/run/postgresql";
-      TLS_CERT_PATH = "/var/lib/tailscale-certs/cert.pem";
-      TLS_KEY_PATH = "/var/lib/tailscale-certs/key.pem";
-    };
-
-    serviceConfig = {
-      Type = "simple";
-      User = "media_calendar_manager";
-      Group = "media_calendar_manager";
-      WorkingDirectory = projectDir;
-      ExecStart = "${projectDir}/target/release/media-calendar-manager";
-      Restart = "on-failure";
-      RestartSec = 5;
-
-      # Binding :443 as a non-root user needs this one capability.
-      AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
-      CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
-      NoNewPrivileges = true;
-    };
-  };
+  # 443: prod, for plain-LAN devices that aren't on the tailnet. 8443: dev,
+  # same reasoning. Tailscale access needs no rule here -- tailscale0 is
+  # already a trustedInterface (etc/nixos/configuration.nix).
+  networking.firewall.allowedTCPPorts = [
+    443
+    8443
+  ];
 }

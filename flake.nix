@@ -191,10 +191,6 @@
           # 9000: midi-daemon OSC (non-fprice.nix systemd --user service); only
           # needed where that service actually runs.
           { networking.firewall.allowedUDPPorts = [ 9000 ]; }
-          # 443: the Axum webapp, for plain-LAN devices that aren't on the
-          # tailnet. Tailscale access needs no rule here -- tailscale0 is
-          # already a trustedInterface (etc/nixos/configuration.nix).
-          { networking.firewall.allowedTCPPorts = [ 443 ]; }
           {
             # power-profiles-daemon fights musnix's static performance governor,
             # continuously resetting it back to "balanced" after boot. fwork is
