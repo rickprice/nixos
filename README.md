@@ -309,6 +309,33 @@ The LV2/LADSPA/VST3 plugin bundle (`calf`, `caps`, `guitarix`, `ladspaPlugins`, 
 
 After a rebuild that adds this for the first time, log out and back in (or `newgrp libvirtd`) before using virt-manager.
 
+## Media Calendar Manager
+
+Two systemd services run the `media-calendar-manager` Axum webapp on `fwork` (`config/modules/media-calendar-manager.nix`): `media-calendar-manager` (prod, port 443) and `media-calendar-manager-dev` (dev, port 8443), each against its own checkout and Postgres database. Neither is Nix-packaged — the service execs `target/release/media-calendar-manager` from a normal `cargo build --release` in each checkout, so a rebuild there (not a `rebuild` of this flake) is how a code or migration change gets deployed.
+
+Migrations are embedded into the binary at compile time via `sqlx::migrate!()`, so adding a migration requires rebuilding before restarting — restarting alone will keep running the old, already-compiled migration set.
+
+To deploy a change:
+```bash
+# prod
+cd ~/Documents/Personal/personal_repo/media-calendar-manager
+cargo build --release
+sudo systemctl restart media-calendar-manager.service
+
+# dev
+cd ~/Documents/Personal/personal_repo/media-calendar-manager-dev
+cargo build --release
+sudo systemctl restart media-calendar-manager-dev.service
+```
+
+Check status and logs:
+```bash
+systemctl status media-calendar-manager.service media-calendar-manager-dev.service
+journalctl -u media-calendar-manager.service -u media-calendar-manager-dev.service -f
+```
+
+Each checkout's `.env` (used for running `sqlx migrate run`/`sqlx-cli` by hand, and for the `sqlx` compile-time query macros) points at the same Unix socket the systemd service uses (`postgres:///<dbname>?host=/run/postgresql`), not a superuser TCP connection — running migrations as the `postgres` superuser instead left tables owned by `postgres`, which the service's unprivileged role then couldn't read or write. Postgres only listens on the socket (`enableTCPIP = false`), so running `sqlx-cli` by hand needs the matching OS user: `sudo -u media_calendar_manager <cmd>` (prod) or `sudo -u media_calendar_manager_dev <cmd>` (dev).
+
 ## Updating inputs
 
 ```bash
