@@ -33,6 +33,8 @@
     pkg-config
     gdb
     clang-tools # clangd, clang-format, clang-tidy
+    dbeaver-bin # database GUI
+    beekeeper-studio # database GUI
 
     # Nixpkgs contribution tools
     nixfmt # official Nix formatter nixpkgs CI enforces
