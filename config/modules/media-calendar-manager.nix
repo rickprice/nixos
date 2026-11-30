@@ -45,8 +45,13 @@ let
       # `---` regardless of what it says -- `getfacl` showed exactly this
       # ("u:media_calendar_manager:--x #effective:---"). Raising the mask to
       # `x` is what actually makes the entry effective.
+      #
+      # Lowercase `a+`, not `A+`: capital A recurses into every file and dir
+      # under /home/fprice, which bumped the ACL mask on ~/.ssh and
+      # ~/.keychain too and broke ssh-add/keychain's permission checks. Only
+      # /home/fprice itself needs the grant.
       systemd.tmpfiles.rules = [
-        "A+ /home/fprice - - - - u:${user}:X,m::x"
+        "a+ /home/fprice - - - - u:${user}:X,m::x"
       ];
 
       services.postgresql = {
