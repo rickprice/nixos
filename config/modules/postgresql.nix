@@ -3,7 +3,7 @@
 {
   services.postgresql = {
     enable = true;
-    package = pkgs.postgresql_17;
+    package = pkgs.postgresql_18;
     # Unix socket only, no TCP listener: a local dev web app connects over
     # the socket with peer auth, so there's nothing to open in the firewall
     # and no network-facing attack surface.
