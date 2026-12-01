@@ -14,7 +14,7 @@
 # media-calendar-manager[-dev]` is how a code change gets deployed -- this is
 # a personal dev webapp, not something that needs a reproducible Nix
 # derivation of the Rust build.
-_:
+{ pkgs, ... }:
 let
   mkInstance =
     {
@@ -72,6 +72,9 @@ let
 
       systemd.services.${name} = {
         description = "Media Calendar Manager web app (${name})";
+        # ffprobe, so starter projects (docs/nas-layout.md) measure each clip's real length
+        # instead of falling back to its segment's planned one.
+        path = [ pkgs.ffmpeg ];
         after = [
           "postgresql.service"
           "tailscale-cert.service"
