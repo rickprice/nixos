@@ -143,8 +143,13 @@ in
   # /mnt/NAS is the mountpoint for config/home-manager/fprice/rclone-nas.nix's FUSE mount.
   # fusermount3 only lets a non-root user mount onto a directory they own, so this has to
   # create it (chowned to fprice) rather than let the mount's own ExecStartPre do it --
-  # fprice can't create anything directly under root-owned /mnt.
+  # fprice can't create anything directly under root-owned /mnt. `d` alone doesn't replace
+  # an existing node of the wrong type, so `r` removes whatever's there first -- in
+  # practice either nothing (first boot), the old /mnt/NAS -> .../Dropbox/NAS symlink this
+  # replaced, or (every later boot) the directory itself, empty again since tmpfiles runs
+  # before the mount does.
   systemd.tmpfiles.rules = [
+    "r /mnt/NAS - - - - -"
     "d /mnt/NAS 0755 fprice users -"
   ];
 
