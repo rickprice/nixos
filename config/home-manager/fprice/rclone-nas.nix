@@ -22,9 +22,11 @@
       # --default-permissions: without it FUSE skips Unix permission checks entirely and
       # lets rclone's own (non-standard) access check decide, which denied every UID but
       # fprice even with --allow-other. With it, the kernel enforces --dir-perms/
-      # --file-perms below like any normal filesystem -- read/traverse for everyone,
-      # write for no one, since the app only ever reads FILE_ROOT (docs/deployment.md).
-      ExecStart = "${pkgs.rclone}/bin/rclone mount Dropbox:NAS /mnt/NAS --allow-other --default-permissions --dir-perms 0755 --file-perms 0644 --vfs-cache-mode full --vfs-cache-max-size 50G --dir-cache-time 1h --poll-interval 30s";
+      # --file-perms/--gid below like any normal filesystem: read/traverse for everyone,
+      # write only for group media-calendar-nas (gid 2000, config/modules/
+      # media-calendar-manager.nix) -- the two service accounts, for when the app starts
+      # writing under FILE_ROOT, not literally anyone on the box.
+      ExecStart = "${pkgs.rclone}/bin/rclone mount Dropbox:NAS /mnt/NAS --allow-other --default-permissions --dir-perms 0775 --file-perms 0664 --gid 2000 --vfs-cache-mode full --vfs-cache-max-size 50G --dir-cache-time 1h --poll-interval 30s";
       ExecStop = "${pkgs.fuse3}/bin/fusermount3 -u /mnt/NAS";
       Restart = "on-failure";
       RestartSec = 5;

@@ -29,7 +29,12 @@ let
       users.users.${user} = {
         isSystemUser = true;
         group = user;
-        extraGroups = [ "tailscale-certs" ];
+        # media-calendar-nas: write access to FILE_ROOT (below), shared by both
+        # instances -- not "other", so nothing else on the box gets it for free.
+        extraGroups = [
+          "tailscale-certs"
+          "media-calendar-nas"
+        ];
         description = "${name} webapp service account";
       };
 
@@ -139,6 +144,11 @@ in
     443
     8443
   ];
+
+  # A fixed gid: config/home-manager/fprice/rclone-nas.nix's --gid flag needs the number
+  # itself (home-manager can't see this system module's config), so it's spelled out
+  # there too and the two have to be kept in sync by hand.
+  users.groups.media-calendar-nas.gid = 2000;
 
   # /mnt/NAS is the mountpoint for config/home-manager/fprice/rclone-nas.nix's FUSE mount.
   # fusermount3 only lets a non-root user mount onto a directory they own, so this has to
