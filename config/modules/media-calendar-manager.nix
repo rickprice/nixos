@@ -23,6 +23,7 @@ let
       projectDir,
       port,
       dbName,
+      fileRootDir,
     }:
     {
       users.groups.${user} = { };
@@ -97,7 +98,9 @@ let
           TLS_CERT_PATH = "/var/lib/tailscale-certs/cert.pem";
           TLS_KEY_PATH = "/var/lib/tailscale-certs/key.pem";
           PORT = toString port;
-          FILE_ROOT = "/mnt/NAS/media-calendar-manager";
+          # prod and dev each get their own subfolder, not the same one -- otherwise a
+          # file either instance writes under FILE_ROOT would collide with the other's.
+          FILE_ROOT = "/mnt/NAS/media-calendar-manager/${fileRootDir}";
         };
 
         serviceConfig = {
@@ -127,11 +130,13 @@ in
       projectDir = "/home/fprice/Documents/Personal/personal_repo/media-calendar-manager";
       port = 443;
       dbName = "media_calendar_manager";
+      fileRootDir = "prod";
     })
     (mkInstance {
       name = "media-calendar-manager-dev";
       user = "media_calendar_manager_dev";
       projectDir = "/home/fprice/Documents/Personal/personal_repo/media-calendar-manager-dev";
+      fileRootDir = "dev";
       port = 8443;
       dbName = "media_calendar_manager_dev";
     })
