@@ -522,6 +522,15 @@ in
       ];
       description = "Frederick Price";
       shell = pkgs.zsh;
+      # update-users-groups.pl unconditionally chmods the home directory to homeMode on
+      # every switch, and chmod() on a path with a POSIX ACL (set for
+      # media-calendar-manager's traversal grant, config/modules/media-calendar-manager.nix)
+      # always resets the ACL *mask* to match the new mode's group bits -- the default
+      # 0700 kept collapsing it back to `---`, silently disabling that grant on every
+      # switch. 0710 makes that same chmod land on the mask value (--x) the grant actually
+      # needs. Only touches the ACL mask, not the real "group::" entry (stays `---`), so
+      # this grants nothing new to anyone actually in the users group (tprice).
+      homeMode = "0710";
       extraGroups = [
         "networkmanager"
         "wheel"
