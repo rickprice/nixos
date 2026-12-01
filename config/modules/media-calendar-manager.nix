@@ -147,4 +147,13 @@ in
   systemd.tmpfiles.rules = [
     "L+ /mnt/NAS - - - - /home/fprice/Documents/Personal/Dropbox/NAS"
   ];
+
+  # FUSE mounts only let the mounting user (fprice) through, no matter what a file's own
+  # permission bits say -- that's a kernel-level check, separate from Unix permissions
+  # entirely. media_calendar_manager[_dev] need to get past it to reach FILE_ROOT, so the
+  # rclone Dropbox mount (config/home-manager/fprice/rclone-dropbox.nix) passes
+  # --allow-other, which the kernel only honors once user_allow_other is set here. This
+  # opens the whole Dropbox mount to every local account, not just these two -- the
+  # already-world-readable (755) Unix permissions underneath just apply to everyone now.
+  programs.fuse.userAllowOther = true;
 }
