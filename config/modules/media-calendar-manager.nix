@@ -70,11 +70,20 @@ let
           "postgresql.service"
           "tailscale-cert.service"
           "network-online.target"
+          # The company media share (FILE_ROOT) lives on fprice's rclone Dropbox FUSE
+          # mount (home-manager, config/home-manager/fprice/rclone-dropbox.nix). It's a
+          # user-session unit, but systemd's system manager still sees the mount itself
+          # (it shows up in `systemctl list-units --type=mount`), so ordering after its
+          # synthesized mount unit works the same as any other filesystem.
+          "home-fprice-Documents-Personal-Dropbox.mount"
         ];
         requires = [ "postgresql.service" ];
         wants = [
           "tailscale-cert.service"
           "network-online.target"
+          # Soft, like tailscale-cert: the file share is optional (docs/deployment.md),
+          # so a slow or failed mount shouldn't block the app from starting.
+          "home-fprice-Documents-Personal-Dropbox.mount"
         ];
         wantedBy = [ "multi-user.target" ];
 
@@ -83,6 +92,7 @@ let
           TLS_CERT_PATH = "/var/lib/tailscale-certs/cert.pem";
           TLS_KEY_PATH = "/var/lib/tailscale-certs/key.pem";
           PORT = toString port;
+          FILE_ROOT = "/mnt/NAS/media-calendar-manager";
         };
 
         serviceConfig = {
@@ -128,5 +138,13 @@ in
   networking.firewall.allowedTCPPorts = [
     443
     8443
+  ];
+
+  # A stable /mnt/NAS, so FILE_ROOT (or the settings page's saved file root) can name
+  # one path regardless of where the actual share is mounted. Right now that's the NAS
+  # folder inside fprice's rclone Dropbox FUSE mount; L+ re-points the symlink on every
+  # activation if it ever changes.
+  systemd.tmpfiles.rules = [
+    "L+ /mnt/NAS - - - - /home/fprice/Documents/Personal/Dropbox/NAS"
   ];
 }
