@@ -33,6 +33,7 @@ _:
     ./fprice/flameshot.nix
     ./fprice/tray-applets.nix
     ./fprice/rclone-dropbox.nix
+    ./fprice/rclone-nas.nix
     ./fprice/kwallet.nix
     ./fprice/xscreensaver.nix
     ./fprice/onepassword.nix

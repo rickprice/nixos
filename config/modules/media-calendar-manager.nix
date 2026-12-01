@@ -70,12 +70,12 @@ let
           "postgresql.service"
           "tailscale-cert.service"
           "network-online.target"
-          # The company media share (FILE_ROOT) lives on fprice's rclone Dropbox FUSE
-          # mount (home-manager, config/home-manager/fprice/rclone-dropbox.nix). It's a
-          # user-session unit, but systemd's system manager still sees the mount itself
-          # (it shows up in `systemctl list-units --type=mount`), so ordering after its
-          # synthesized mount unit works the same as any other filesystem.
-          "home-fprice-Documents-Personal-Dropbox.mount"
+          # The company media share (FILE_ROOT) lives on its own rclone FUSE mount
+          # (home-manager, config/home-manager/fprice/rclone-nas.nix). It's a user-session
+          # unit, but systemd's system manager still sees the mount itself (it shows up in
+          # `systemctl list-units --type=mount`), so ordering after its synthesized mount
+          # unit works the same as any other filesystem.
+          "mnt-NAS.mount"
         ];
         requires = [ "postgresql.service" ];
         wants = [
@@ -83,7 +83,7 @@ let
           "network-online.target"
           # Soft, like tailscale-cert: the file share is optional (docs/deployment.md),
           # so a slow or failed mount shouldn't block the app from starting.
-          "home-fprice-Documents-Personal-Dropbox.mount"
+          "mnt-NAS.mount"
         ];
         wantedBy = [ "multi-user.target" ];
 
@@ -140,20 +140,21 @@ in
     8443
   ];
 
-  # A stable /mnt/NAS, so FILE_ROOT (or the settings page's saved file root) can name
-  # one path regardless of where the actual share is mounted. Right now that's the NAS
-  # folder inside fprice's rclone Dropbox FUSE mount; L+ re-points the symlink on every
-  # activation if it ever changes.
+  # /mnt/NAS is the mountpoint for config/home-manager/fprice/rclone-nas.nix's FUSE mount.
+  # fusermount3 only lets a non-root user mount onto a directory they own, so this has to
+  # create it (chowned to fprice) rather than let the mount's own ExecStartPre do it --
+  # fprice can't create anything directly under root-owned /mnt.
   systemd.tmpfiles.rules = [
-    "L+ /mnt/NAS - - - - /home/fprice/Documents/Personal/Dropbox/NAS"
+    "d /mnt/NAS 0755 fprice users -"
   ];
 
-  # FUSE mounts only let the mounting user (fprice) through, no matter what a file's own
-  # permission bits say -- that's a kernel-level check, separate from Unix permissions
-  # entirely. media_calendar_manager[_dev] need to get past it to reach FILE_ROOT, so the
-  # rclone Dropbox mount (config/home-manager/fprice/rclone-dropbox.nix) passes
-  # --allow-other, which the kernel only honors once user_allow_other is set here. This
-  # opens the whole Dropbox mount to every local account, not just these two -- the
-  # already-world-readable (755) Unix permissions underneath just apply to everyone now.
+  # FUSE mounts only let the mounting user through at all, and without a filesystem's own
+  # --default-permissions flag, FUSE skips Unix permission checks entirely rather than
+  # falling back to them -- both are kernel-level checks, separate from a file's own
+  # permission bits. media_calendar_manager[_dev] need past both to reach FILE_ROOT, so
+  # the rclone NAS mount (config/home-manager/fprice/rclone-nas.nix) passes
+  # --allow-other --default-permissions, which the kernel only honors --allow-other for
+  # once user_allow_other is set here (--default-permissions needs no system-level
+  # counterpart). Scoped to just that one mount, not fprice's general Dropbox mount.
   programs.fuse.userAllowOther = true;
 }
