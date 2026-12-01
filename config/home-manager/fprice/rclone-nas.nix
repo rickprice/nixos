@@ -26,7 +26,13 @@
       # write only for group media-calendar-nas (gid 2000, config/modules/
       # media-calendar-manager.nix) -- the two service accounts, for when the app starts
       # writing under FILE_ROOT, not literally anyone on the box.
-      ExecStart = "${pkgs.rclone}/bin/rclone mount Dropbox:NAS /mnt/NAS --allow-other --default-permissions --dir-perms 0775 --file-perms 0664 --gid 2000 --vfs-cache-mode full --vfs-cache-max-size 50G --dir-cache-time 1h --poll-interval 30s";
+      #
+      # --umask 002, not the default 022: rclone applies a umask on top of --dir-perms/
+      # --file-perms same as any process would, and 022 was silently stripping the
+      # group-write bit back off (0775 & ~022 = 0755) -- confirmed by stat still showing
+      # 0755 even right after clearing rclone's on-disk vfs cache. 002 only strips
+      # other-write, leaving group-write (0775/0664) intact.
+      ExecStart = "${pkgs.rclone}/bin/rclone mount Dropbox:NAS /mnt/NAS --allow-other --default-permissions --dir-perms 0775 --file-perms 0664 --gid 2000 --umask 002 --vfs-cache-mode full --vfs-cache-max-size 50G --dir-cache-time 1h --poll-interval 30s";
       ExecStop = "${pkgs.fuse3}/bin/fusermount3 -u /mnt/NAS";
       Restart = "on-failure";
       RestartSec = 5;
