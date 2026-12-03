@@ -29,6 +29,7 @@
       unzip
       tree
       pandoc # universal document converter
+      texlive.combined.scheme-full # pdflatex, for pandoc's PDF export
 
       # Dev tools
       git
