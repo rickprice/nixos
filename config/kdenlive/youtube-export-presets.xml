@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Kdenlive export presets that follow YouTube's recommended upload encoding settings
+  (https://support.google.com/youtube/answer/1722171): MP4 with the index at the front
+  (fast start), H.264 High profile, progressive, 4:2:0, 2 B-frames, closed GOP of half the
+  frame rate, BT.709 colour; AAC-LC stereo at 48 kHz, 384 kbps.
+
+  Quality is constant-quality (CRF, default 18), a variable bitrate with no cap, as YouTube
+  asks; 1080p usually lands at or above YouTube's 8 Mbps guide figure.
+
+  Install once: copy this file to ~/.local/share/kdenlive/export/ and restart Kdenlive. The
+  presets then show under "Custom" in the Render dialog, and starter projects pick the right
+  one by name. The GOP length is fixed per preset: 12 frames for the 23.98/24 fps long-form
+  videos, 15 for 30 fps Shorts.
+-->
+<profiles version="1">
+ <profile name="YouTube long-form" category="custom" extension="mp4"
+  qualities="15,45" defaultquality="18"
+  audiobitrates="384,128" defaultaudiobitrate="384"
+  defaultspeedindex="2" speeds="preset=veryslow;preset=slower;preset=slow;preset=medium;preset=fast;preset=faster;preset=veryfast"
+  args="f=mp4 movflags=+faststart vcodec=libx264 vprofile=high pix_fmt=yuv420p crf=%quality bf=2 g=12 color_primaries=bt709 color_trc=bt709 acodec=aac ab=%audiobitrate+'k' frequency=48000 channels=2"/>
+ <profile name="YouTube Shorts" category="custom" extension="mp4"
+  qualities="15,45" defaultquality="18"
+  audiobitrates="384,128" defaultaudiobitrate="384"
+  defaultspeedindex="2" speeds="preset=veryslow;preset=slower;preset=slow;preset=medium;preset=fast;preset=faster;preset=veryfast"
+  args="f=mp4 movflags=+faststart vcodec=libx264 vprofile=high pix_fmt=yuv420p crf=%quality bf=2 g=15 color_primaries=bt709 color_trc=bt709 acodec=aac ab=%audiobitrate+'k' frequency=48000 channels=2"/>
+</profiles>
