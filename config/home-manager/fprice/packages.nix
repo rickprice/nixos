@@ -19,6 +19,7 @@
     unzip
     tree
     usbutils # lsusb
+    pandoc # universal document converter
 
     # Dev tools
     git

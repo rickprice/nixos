@@ -28,6 +28,7 @@
       wget
       unzip
       tree
+      pandoc # universal document converter
 
       # Dev tools
       git
