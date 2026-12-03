@@ -45,6 +45,20 @@
         # fzf keybindings
         source ${pkgs.fzf}/share/fzf/key-bindings.zsh
         source ${pkgs.fzf}/share/fzf/completion.zsh
+
+        # Default PDF output to xelatex + a monospace font with box-drawing glyphs: plain
+        # pdflatex can't render Unicode characters like the ├│└─ in markdown folder-tree
+        # diagrams, and xelatex's own default monospace font (Latin Modern Mono) is
+        # missing those glyphs too. Checked against $*, not the rebuilt args, and only
+        # when absent, since pandoc concatenates (not overrides) a repeated -V key --
+        # "-V monofont=Foo -V monofont=Bar" renders as the font "FooBar", so this must
+        # never add its own -V monofont alongside one the caller already passed.
+        pandoc() {
+          local args=("$@")
+          [[ "$*" != *--pdf-engine* ]] && args=(--pdf-engine=xelatex "$args[@]")
+          [[ "$*" != *monofont* ]] && args=(-V monofont="DejaVu Sans Mono" "$args[@]")
+          command pandoc "$args[@]"
+        }
       '';
     };
 
