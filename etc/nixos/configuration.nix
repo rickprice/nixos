@@ -193,6 +193,16 @@ in
     # Enable CUPS to print documents.
     printing.enable = true;
 
+    # cups-browsed auto-creates a queue for each Bonjour/mDNS-discovered printer, which
+    # come and go on this network -- DefaultOptions applies to every queue it creates from
+    # here on, but (per its own man page) never retroactively to ones it already made, so
+    # existing queues still need lpadmin by hand once. cupsPrintQuality is the generic CUPS
+    # "print quality" knob (Draft/Normal/High); PPD-specific resolution option names vary
+    # too much by driver to set more precisely than this across arbitrary printers.
+    printing.browsedConf = ''
+      DefaultOptions cupsPrintQuality=High
+    '';
+
     # Avahi (mDNS) — required for scanner auto-discovery on the local network
     avahi = {
       enable = true;
