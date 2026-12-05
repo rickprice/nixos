@@ -10,14 +10,14 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "photo-splitter";
-  version = "0.5.0";
+  version = "0.6.0";
 
   src = fetchCrate {
     inherit pname version;
-    hash = "sha256-EFqF19feDfsC89Dd7oIKNM3xEGGnlP8vph5/WpxMe+k=";
+    hash = "sha256-qsSSDmZVGb3enkWSh+yYOwryKKanIb/ylK/qd9NNNVM=";
   };
 
-  cargoHash = "sha256-TsJHKcxfwYZrLVe7J3H48RuPDxR5TyOtkpHob9BcrSM=";
+  cargoHash = "sha256-V9OMj2nFY/sKj1DTjCq42Q/hLBTi6oA1iQjWDxIcml8=";
 
   nativeBuildInputs = [
     pkg-config
