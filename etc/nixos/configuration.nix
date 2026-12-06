@@ -86,7 +86,7 @@ in
     loader.efi.canTouchEfiVariables = true;
 
     # mkDefault: on daw/fwork, musnix.kernel.realtime (config/modules/musnix-audio.nix)
-    # overrides this with a PREEMPT_RT build of the same kernel branch.
+    # overrides this with a PREEMPT_RT build of the 6.18 LTS branch.
     kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
 
     # threadirqs: force all IRQ handlers into schedulable threads so the RT
