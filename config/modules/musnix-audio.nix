@@ -1,8 +1,4 @@
 { pkgs, ... }:
-let
-  # Shared 7.3.4 pin (see config/lib/pinned-kernel.nix); musnix adds PREEMPT_RT.
-  pinned = import ../lib/pinned-kernel.nix { inherit pkgs; };
-in
 {
   musnix = {
     enable = true;
@@ -15,7 +11,7 @@ in
     # a long first build. No NVIDIA driver, no ZFS, and no other known hardware
     # incompatibility was found on daw/fwork for this.
     kernel.realtime = true;
-    kernel.packages = pinned.packages;
+    kernel.packages = pkgs.linuxPackages_latest;
 
     # musnix.rtirq.enable defaults to false even with kernel.realtime on, so
     # it needs setting explicitly. This is the piece most directly aimed at
