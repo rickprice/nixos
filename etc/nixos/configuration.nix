@@ -11,6 +11,9 @@
 }:
 
 let
+  # linuxPackages_latest held at 7.3.4 on every host; see the file for why.
+  pinnedKernel = import ../../config/lib/pinned-kernel.nix { inherit pkgs; };
+
   # Forces a from-source rebuild (losing the binary cache for these) so the
   # DSP code gets -march=native/-mtune=native. Safe here since every host
   # builds its own config locally rather than fetching a shared substitute.
@@ -75,6 +78,12 @@ let
 in
 
 {
+  warnings = lib.optional (pinnedKernel.latestVersion != pinnedKernel.brokenVersion) ''
+    config/lib/pinned-kernel.nix: linuxPackages_latest is now
+    ${pinnedKernel.latestVersion} (not ${pinnedKernel.brokenVersion}); the
+    ${pinnedKernel.pinnedVersion} kernel pin can probably be removed.
+  '';
+
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
@@ -86,8 +95,8 @@ in
     loader.efi.canTouchEfiVariables = true;
 
     # mkDefault: on daw/fwork, musnix.kernel.realtime (config/modules/musnix-audio.nix)
-    # overrides this with a PREEMPT_RT build of the same kernel branch.
-    kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
+    # overrides this with a PREEMPT_RT build of the same pinned kernel.
+    kernelPackages = lib.mkDefault pinnedKernel.packages;
 
     # threadirqs: force all IRQ handlers into schedulable threads so the RT
     # audio thread can preempt them.  nosoftlockup silences the watchdog that
