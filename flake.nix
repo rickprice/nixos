@@ -162,6 +162,14 @@
               # (musnix.enable already sets cpuFreqGovernor = "performance".)
               services.power-profiles-daemon.enable = false;
             }
+            {
+              # daw (IdeaPad 3 15ITL6, Tiger Lake) has Intel VMD enabled in the
+              # BIOS, which puts the NVMe drive behind the VMD controller. The
+              # installer loads `vmd` itself, but without it in the initrd the
+              # disk never appears and boot times out waiting for
+              # /dev/disk/by-partlabel/disk-main-luks.
+              boot.initrd.availableKernelModules = [ "vmd" ];
+            }
           ];
         };
         fwork = mkDvorakHost "fwork" ./config/disko/encrypted.nix [
