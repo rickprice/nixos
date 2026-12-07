@@ -1303,6 +1303,9 @@
                 };
                 "playback.props" = {
                   "node.name" = "umc404hd_compressed_play";
+                  # Passive: nothing feeding the compressor shouldn't keep the whole
+                  # combined chain running on the dummy driver.
+                  "node.passive" = true;
                   "audio.channels" = 2;
                   "audio.position" = [
                     "FL"
