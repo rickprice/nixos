@@ -170,6 +170,16 @@
               # /dev/disk/by-partlabel/disk-main-luks.
               boot.initrd.availableKernelModules = [ "vmd" ];
             }
+            {
+              # i915 depends on !PREEMPT_RT, so musnix's RT kernel (built with
+              # ignoreConfigErrors) silently leaves it out and daw's Iris Xe
+              # (Tiger Lake, 8086:9a49) had no GPU driver: no DRI3, software
+              # rendering only. xe supports Tiger Lake but only when forced.
+              boot.kernelParams = [
+                "xe.force_probe=9a49"
+                "i915.force_probe=!9a49"
+              ];
+            }
             (
               { lib, ... }:
               {
