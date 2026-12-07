@@ -1332,6 +1332,9 @@
                   {
                     matches = [ { "node.name" = "umc404hd_out12"; } ];
                     actions.create-stream = {
+                      # Passive: don't keep the virtual UMC404HD/dongle chains (and their
+                      # EQs) running on the dummy driver when nothing is playing.
+                      "node.passive" = true;
                       "audio.position" = [
                         "FL"
                         "FR"
@@ -1341,6 +1344,9 @@
                   {
                     matches = [ { "node.name" = "umc404hd_out34"; } ];
                     actions.create-stream = {
+                      # Passive: don't keep the virtual UMC404HD/dongle chains (and their
+                      # EQs) running on the dummy driver when nothing is playing.
+                      "node.passive" = true;
                       "audio.position" = [
                         "FL"
                         "FR"
@@ -1352,6 +1358,9 @@
                   {
                     matches = [ { "node.name" = "usb20_out"; } ];
                     actions.create-stream = {
+                      # Passive: don't keep the virtual UMC404HD/dongle chains (and their
+                      # EQs) running on the dummy driver when nothing is playing.
+                      "node.passive" = true;
                       "audio.position" = [
                         "FL"
                         "FR"
