@@ -180,6 +180,18 @@
                   lib.mkForce "${pkgs.picom}/bin/picom --backend xrender";
               }
             )
+            {
+              # daw's built-in touchpad: natural (reversed) two-finger scrolling,
+              # and ignore taps/motion while typing. disableWhileTyping is also
+              # set for every host in configuration.nix; it's restated here so
+              # daw's touchpad settings live in one place. These are X11
+              # (xserver libinput) settings, so they cover the XMonad session;
+              # Plasma keeps its own per-device touchpad settings.
+              services.libinput.touchpad = {
+                naturalScrolling = true;
+                disableWhileTyping = true;
+              };
+            }
           ];
         };
         fwork = mkDvorakHost "fwork" ./config/disko/encrypted.nix [
