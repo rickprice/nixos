@@ -21,4 +21,15 @@
     # on automatically (its default tracks kernel.realtime).
     rtirq.enable = true;
   };
+
+  # PipeWire's user service doesn't get the @audio rtprio limit, so its
+  # module-rt falls back to rtkit, whose default cap (20) put the audio
+  # data-loop at RR 20 -- below the IRQ threads (FIFO 50) that threadirqs
+  # creates, so ordinary interrupts could preempt it. Let rtkit grant up to
+  # 89 so PipeWire gets its intended priority 88, still under rtirq's
+  # sound/USB IRQ threads.
+  security.rtkit.args = [
+    "--our-realtime-priority=90"
+    "--max-realtime-priority=89"
+  ];
 }
