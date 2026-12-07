@@ -170,6 +170,16 @@
               # /dev/disk/by-partlabel/disk-main-luks.
               boot.initrd.availableKernelModules = [ "vmd" ];
             }
+            (
+              { lib, pkgs, ... }:
+              {
+                # picom's glx backend freezes the XMonad session on daw's Intel
+                # Iris Xe (no redraws, no visible typing); fwork's amdgpu is
+                # fine with it. xrender is software compositing and works here.
+                home-manager.users.fprice.systemd.user.services.picom.Service.ExecStart =
+                  lib.mkForce "${pkgs.picom}/bin/picom --backend xrender";
+              }
+            )
           ];
         };
         fwork = mkDvorakHost "fwork" ./config/disko/encrypted.nix [
