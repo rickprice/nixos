@@ -171,13 +171,14 @@
               boot.initrd.availableKernelModules = [ "vmd" ];
             }
             (
-              { lib, pkgs, ... }:
+              { lib, ... }:
               {
-                # picom's glx backend freezes the XMonad session on daw's Intel
-                # Iris Xe (no redraws, no visible typing); fwork's amdgpu is
-                # fine with it. xrender is software compositing and works here.
-                home-manager.users.fprice.systemd.user.services.picom.Service.ExecStart =
-                  lib.mkForce "${pkgs.picom}/bin/picom --backend xrender";
+                # picom misbehaves on daw's Intel Iris Xe with every backend
+                # tried (glx froze the XMonad session, xrender still wasn't
+                # right), so it doesn't autostart here. fwork (amdgpu) keeps it.
+                # The binary is still installed for running it by hand.
+                home-manager.users.fprice.systemd.user.services.picom.Install.WantedBy =
+                  lib.mkForce [ ];
               }
             )
             {
