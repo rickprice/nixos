@@ -181,17 +181,6 @@
               ];
             }
             (
-              { lib, ... }:
-              {
-                # picom misbehaves on daw's Intel Iris Xe with every backend
-                # tried (glx froze the XMonad session, xrender still wasn't
-                # right), so it doesn't autostart here. fwork (amdgpu) keeps it.
-                # The binary is still installed for running it by hand.
-                home-manager.users.fprice.systemd.user.services.picom.Install.WantedBy =
-                  lib.mkForce [ ];
-              }
-            )
-            (
               { pkgs, ... }:
               {
                 # daw is a laptop but shares fprice's home-manager config with
