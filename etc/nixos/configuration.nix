@@ -448,6 +448,8 @@ in
       keychain
       picom
       psmisc
+      pciutils # lspci
+      usbutils # lsusb
       simple-scan
       flameshot
       alsa-utils
