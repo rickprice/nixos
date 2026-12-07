@@ -86,6 +86,11 @@
                     "AUX1"
                   ];
                   "target.object" = "alsa_output.usb-BEHRINGER_UMC404HD_192k-00.playback.0.0";
+                  # UMC404HD unplugged: wait unlinked instead of falling back to the
+                  # default sink, which can be one of these virtual sinks and loop the
+                  # graph (pipewire spinning at RT priority starved daw's whole session).
+                  "node.dont-fallback" = true;
+                  "node.passive" = true;
                   "stream.dont-remix" = true;
                 };
               };
@@ -327,6 +332,8 @@
                     "FR"
                   ];
                   "target.object" = "alsa_output.usb-Generic_USB2.0_Device_20170726905959-00.analog-stereo";
+                  # Same as the UMC404HD streams: no fallback loop when the dongle is unplugged.
+                  "node.dont-fallback" = true;
                   "stream.dont-remix" = true;
                   "node.passive" = true;
                 };
@@ -1204,6 +1211,11 @@
                     "AUX3"
                   ];
                   "target.object" = "alsa_output.usb-BEHRINGER_UMC404HD_192k-00.playback.0.0";
+                  # UMC404HD unplugged: wait unlinked instead of falling back to the
+                  # default sink, which can be one of these virtual sinks and loop the
+                  # graph (pipewire spinning at RT priority starved daw's whole session).
+                  "node.dont-fallback" = true;
+                  "node.passive" = true;
                   "stream.dont-remix" = true;
                 };
               };

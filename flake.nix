@@ -163,6 +163,24 @@
               services.power-profiles-daemon.enable = false;
             }
             {
+              # daw (IdeaPad 3 15ITL6, Tiger Lake) has Intel VMD enabled in the
+              # BIOS, which puts the NVMe drive behind the VMD controller. The
+              # installer loads `vmd` itself, but without it in the initrd the
+              # disk never appears and boot times out waiting for
+              # /dev/disk/by-partlabel/disk-main-luks.
+              boot.initrd.availableKernelModules = [ "vmd" ];
+            }
+            (
+              { lib, pkgs, ... }:
+              {
+                # picom's glx backend freezes the XMonad session on daw's Intel
+                # Iris Xe (no redraws, no visible typing); fwork's amdgpu is
+                # fine with it. xrender is software compositing and works here.
+                home-manager.users.fprice.systemd.user.services.picom.Service.ExecStart =
+                  lib.mkForce "${pkgs.picom}/bin/picom --backend xrender";
+              }
+            )
+            {
               # daw's built-in touchpad: natural (reversed) two-finger scrolling,
               # and ignore taps/motion while typing. disableWhileTyping is also
               # set for every host in configuration.nix; it's restated here so
