@@ -155,13 +155,7 @@
             # 9000: midi-daemon OSC (non-fprice.nix systemd --user service); only
             # needed where that service actually runs.
             { networking.firewall.allowedUDPPorts = [ 9000 ]; }
-            {
-              # daw is physically a laptop, but it's used for field recording with
-              # the UMC404HD, so it's treated like fwork's desktop: no TLP/USB
-              # autosuspend that could drop the audio interface mid-session.
-              # (musnix.enable already sets cpuFreqGovernor = "performance".)
-              services.power-profiles-daemon.enable = false;
-            }
+            ./config/modules/daw-power.nix
             {
               # daw (IdeaPad 3 15ITL6, Tiger Lake) has Intel VMD enabled in the
               # BIOS, which puts the NVMe drive behind the VMD controller. The
