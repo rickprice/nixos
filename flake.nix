@@ -191,6 +191,37 @@
                   lib.mkForce [ ];
               }
             )
+            (
+              { pkgs, ... }:
+              {
+                # daw is a laptop but shares fprice's home-manager config with
+                # fwork (a desktop with no battery), so the battery tray icon is
+                # added here rather than in tray-applets.nix. Same cbatticon
+                # service as tprice and eric; it docks into trayer.
+                home-manager.users.fprice.systemd.user.services.cbatticon = {
+                  Unit = {
+                    Description = "Battery status tray icon";
+                    After = [
+                      "graphical-session.target"
+                      "trayer.service"
+                    ];
+                    PartOf = [ "graphical-session.target" ];
+                    StartLimitIntervalSec = 60;
+                    StartLimitBurst = 5;
+                  };
+                  Service = {
+                    Type = "simple";
+                    ExecStart = "${pkgs.cbatticon}/bin/cbatticon";
+                    Restart = "on-failure";
+                    RestartSec = 5;
+                    RestartSteps = 4;
+                    RestartMaxDelaySec = "32s";
+                    TimeoutStopSec = 10;
+                  };
+                  Install.WantedBy = [ "graphical-session.target" ];
+                };
+              }
+            )
             {
               # daw's built-in touchpad: natural (reversed) two-finger scrolling,
               # and ignore taps/motion while typing. disableWhileTyping is also
