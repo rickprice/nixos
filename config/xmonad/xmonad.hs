@@ -560,6 +560,12 @@ dynamicWorkspaceGroupKeys key viewGroup = [("M-" ++ key, addName ("View group " 
 
 viewGroupKeys keys viewGroup = [("M-s " ++ keys, addName ("View group " ++ viewGroup) $ ADWG.viewWSGroup viewGroup)]
 
+-- M-s w w: on fwork, the StandardWork4 group; on every other host (daw),
+-- there's no StandardWork4 worth having, so just jump to FP11.
+standardWorkKey hostname
+    | hostnameWork `isPrefixOf` hostname = [("M-s w w", addName "View group StandardWork4" viewStandardWork4)]
+    | otherwise = [("M-s w w", addName "Jump to FP11" $ showDesktop "FP11")]
+
 myCustomKeys hostname =
     [ ("M-p", addName "Run application (dmenu)" $ spawn "dmenu_run")
     , ("M-f", addName "Toggle fullscreen" $ sendMessage ToggleLayout)
@@ -622,7 +628,7 @@ myCustomKeys hostname =
 
     ++ dynamicWorkspaceGroupKeys "/" "modslash"
 
-    ++ [("M-s w w", addName "View group StandardWork4" viewStandardWork4)]
+    ++ standardWorkKey hostname
     ++ viewGroupKeys "w 1" "Work1"
     ++ viewGroupKeys "w 2" "Work2"
     ++ viewGroupKeys "w 3" "Work3"
