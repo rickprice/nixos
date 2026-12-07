@@ -170,14 +170,25 @@
               # /dev/disk/by-partlabel/disk-main-luks.
               boot.initrd.availableKernelModules = [ "vmd" ];
             }
+            {
+              # i915 depends on !PREEMPT_RT, so musnix's RT kernel (built with
+              # ignoreConfigErrors) silently leaves it out and daw's Iris Xe
+              # (Tiger Lake, 8086:9a49) had no GPU driver: no DRI3, software
+              # rendering only. xe supports Tiger Lake but only when forced.
+              boot.kernelParams = [
+                "xe.force_probe=9a49"
+                "i915.force_probe=!9a49"
+              ];
+            }
             (
-              { lib, pkgs, ... }:
+              { lib, ... }:
               {
-                # picom's glx backend freezes the XMonad session on daw's Intel
-                # Iris Xe (no redraws, no visible typing); fwork's amdgpu is
-                # fine with it. xrender is software compositing and works here.
-                home-manager.users.fprice.systemd.user.services.picom.Service.ExecStart =
-                  lib.mkForce "${pkgs.picom}/bin/picom --backend xrender";
+                # picom misbehaves on daw's Intel Iris Xe with every backend
+                # tried (glx froze the XMonad session, xrender still wasn't
+                # right), so it doesn't autostart here. fwork (amdgpu) keeps it.
+                # The binary is still installed for running it by hand.
+                home-manager.users.fprice.systemd.user.services.picom.Install.WantedBy =
+                  lib.mkForce [ ];
               }
             )
             {
