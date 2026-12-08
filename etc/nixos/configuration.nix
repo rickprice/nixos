@@ -447,6 +447,7 @@ in
       gh
       keychain
       picom
+      eza
       psmisc
       pciutils # lspci
       usbutils # lsusb
@@ -476,7 +477,9 @@ in
       autosuggestions.enable = true;
       syntaxHighlighting.enable = true;
       shellAliases = {
-        ll = "ls -lah";
+        ls = "eza";
+        ll = "eza -la";
+        lt = "eza --tree";
         update-nixos = "sudo nixos-rebuild switch --flake /etc/nixos#${config.networking.hostName}";
       };
       histSize = 100000;
