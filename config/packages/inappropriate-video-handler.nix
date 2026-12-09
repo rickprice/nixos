@@ -2,16 +2,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "inappropriate-video-handler";
-  version = "0.7.0";
+  version = "0.8.0";
 
   src = fetchFromGitHub {
     owner = "rickprice";
     repo = "InappropriateVideoHandler";
     rev = "v${version}";
-    hash = "sha256-bq+La+TxjaCpIT6QF/eUg8zjlMqKwDMF9gDf63GmlZU=";
+    hash = "sha256-mnTb1ExRdec3QK3SiyBZ1NJCX/vT/KhyI63C0EqwLgw=";
   };
 
-  cargoHash = "sha256-xfE3+Va44YiZ4VwBp3a8Kq8R/WeYfw6cz3tOshSFA/U=";
+  cargoHash = "sha256-1cpLOcQTsrUXjbaPthAKJzqN6xepbyXSkP9gDjKDH60=";
 
   doCheck = false;
 
