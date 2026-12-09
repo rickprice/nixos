@@ -719,8 +719,8 @@
         ../innapropriate-video-handler/wallpaper/blocked.jpg;
       "inappropriate-video-handler/wallpaper/normal.jpg".source =
         ../innapropriate-video-handler/wallpaper/normal.jpg;
-      "inappropriate-video-handler/wallpaper/break.jpg".source =
-        ../innapropriate-video-handler/wallpaper/break.jpg;
+      "inappropriate-video-handler/wallpaper/bathroom.jpg".source =
+        ../innapropriate-video-handler/wallpaper/bathroom.jpg;
 
       # ── Dunst ────────────────────────────────────────────────────────────────────
       "dunst/dunstrc".text = ''
