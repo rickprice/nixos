@@ -7,6 +7,9 @@
 }:
 
 {
+  # Neovim: same setup as fprice on fwork/daw (minus the LilyPond suite).
+  imports = [ ./neovim.nix ];
+
   home = {
     username = "tprice";
     homeDirectory = "/home/tprice";
@@ -568,95 +571,6 @@
           lg = "log --oneline --graph --decorate";
         };
       };
-    };
-
-    # ── Editor ──────────────────────────────────────────────────────────────────
-    neovim = {
-      enable = true;
-      defaultEditor = true;
-      vimAlias = true;
-      viAlias = true;
-      initLua = builtins.readFile ../nvim/init.lua;
-      plugins = with pkgs.vimPlugins; [
-        # Completion
-        blink-cmp
-        friendly-snippets
-
-        # Colorscheme
-        nightfox-nvim
-
-        # File types
-        csv-vim
-
-        # Formatting
-        conform-nvim
-
-        # Git
-        gitsigns-nvim
-        neogit
-        diffview-nvim
-
-        # Navigation
-        hop-nvim
-        telescope-nvim
-
-        # Marks
-        marks-nvim
-
-        # LSP
-        mason-nvim
-        nvim-lspconfig
-        typescript-tools-nvim
-
-        # Treesitter with grammars
-        (nvim-treesitter.withPlugins (
-          p: with p; [
-            bash
-            typescript
-            tsx
-            javascript
-            json
-            html
-            css
-            scss
-            lua
-            markdown
-            markdown_inline
-            python
-            regex
-            vim
-            yaml
-          ]
-        ))
-
-        # UI / diagnostics
-        noice-nvim
-        nui-nvim
-        nvim-notify
-        nvim-web-devicons
-        rainbow-delimiters-nvim
-        symbols-outline-nvim
-        todo-comments-nvim
-        trouble-nvim
-        which-key-nvim
-        zen-mode-nvim
-
-        # Editing
-        nvim-autopairs
-        toggleterm-nvim
-        vim-fetch
-
-        # Debugging
-        nvim-dap
-        nvim-dap-ui
-        nvim-nio
-
-        # Notes
-        obsidian-nvim
-
-        # Shared dependencies
-        plenary-nvim
-      ];
     };
 
     # ── Terminal multiplexer ─────────────────────────────────────────────────────
