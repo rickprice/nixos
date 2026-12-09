@@ -35,7 +35,6 @@ _:
     ./fprice/rclone-dropbox.nix
     ./fprice/rclone-nas.nix
     ./fprice/kdenlive.nix
-    ./fprice/kwallet.nix
     ./fprice/xscreensaver.nix
     ./fprice/onepassword.nix
   ];

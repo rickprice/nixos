@@ -178,6 +178,42 @@ in
         extraPackages = hpkgs: [ hpkgs.hostname ];
       };
 
+      # Unlock KWallet with the login password in non-Plasma X sessions
+      # (XMonad), for every user.
+      #
+      # At SDDM login pam_kwallet5 (security.pam.services.sddm.kwallet below)
+      # derives the wallet key from the password and starts ksecretd with it,
+      # but ksecretd then blocks until pam_kwallet_init hands it the session
+      # environment over $PAM_KWALLET5_LOGIN. Plasma does that itself with
+      # plasma-kwallet-pam.service; XMonad has nothing, so we do it here.
+      #
+      # This runs in the X session wrapper, before the window manager or any
+      # autostart (Chrome) exists, with the PAM environment still in hand.
+      # We then wait (at most 10 s) for that ksecretd to own the Secret
+      # Service bus name, so no app can D-Bus-activate a second, password-less
+      # ksecretd first -- that second instance is what pops the password
+      # prompt. Once the name is owned the wallet is already open: ksecretd
+      # opens it before it starts answering D-Bus calls.
+      displayManager.sessionCommands = ''
+        case "''${XDG_CURRENT_DESKTOP:-}" in
+          *KDE*) ;;
+          *)
+            if [ -n "''${PAM_KWALLET5_LOGIN:-}" ]; then
+              ${pkgs.coreutils}/bin/timeout 5 \
+                ${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init || true
+              for _i in $(${pkgs.coreutils}/bin/seq 50); do
+                ${pkgs.systemd}/bin/busctl --user call org.freedesktop.DBus \
+                  /org/freedesktop/DBus org.freedesktop.DBus NameHasOwner \
+                  s org.kde.secretservicecompat 2>/dev/null \
+                  | ${pkgs.gnugrep}/bin/grep -q true && break
+                ${pkgs.coreutils}/bin/sleep 0.2
+              done
+              unset _i
+            fi
+            ;;
+        esac
+      '';
+
       # Configure keymap in X11 with two groups: dvorak (default) and QWERTY
       xkb = {
         layout = "us,us";
@@ -189,6 +225,11 @@ in
     displayManager.sddm.enable = true;
     displayManager.sddm.settings.General.Numlock = "on";
     desktopManager.plasma6.enable = true;
+
+    # Pre-select XMonad in SDDM's session chooser. SDDM remembers the last
+    # session by its .desktop path, which changes on a rebuild, so without a
+    # default it fell back to Plasma after every nixos-rebuild.
+    displayManager.defaultSession = "none+xmonad";
 
     # Enable CUPS to print documents.
     printing.enable = true;
@@ -394,7 +435,10 @@ in
         # We also need xscreensaver-auth as SUID root and its own PAM service.
         xscreensaver.enable = true;
 
-        # Unlock KWallet automatically on SDDM login (applies to all users)
+        # Unlock KWallet automatically on SDDM login (applies to all users).
+        # Needs a wallet named "kdewallet" (classic Blowfish) whose password
+        # is the login password. In XMonad the hand-off to ksecretd is done
+        # by services.xserver.displayManager.sessionCommands above.
         sddm.kwallet = {
           enable = true;
           package = pkgs.kdePackages.kwallet-pam;
