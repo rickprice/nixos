@@ -39,17 +39,6 @@ myModMask = mod4Mask
 myTerminal    = "wezterm"
 myBrowser     = "inappropriate-video-handler --start-browser"
 
--- Chrome's encrypted sync/cookie storage depends on KWallet (the Secret
--- Service backend) already being unlocked by the time Chrome starts. At
--- login both kwallet-pam-unlock.service and this autostart fire together
--- under graphical-session.target with no ordering between them, so Chrome
--- can win the race and start before the wallet is unlocked -- it then
--- silently falls back to a throwaway encryption key for that session,
--- which can't decrypt the previously-stored sync token, forcing a
--- re-login (and losing the signed-in profile's watch history). Block on
--- the unlock (idempotent and fast if already unlocked) before exec'ing
--- the handler, which then starts Chrome.
-myBrowserAutostart = "sh -c 'systemctl --user start kwallet-pam-unlock.service; exec " ++ myBrowser ++ "'"
 myFileManager = "pcmanfm"
 
 mySystemMonitor = "gnome-system-monitor"
@@ -307,7 +296,7 @@ myNewStyleKeys = eWorkspaceKeys ++ myCustomKeys ++ warpMouseKeys
 myStartupHook :: X ()
 myStartupHook = do
     setupWorkspaceGroups
-    spawnOnOnce "E1" myBrowserAutostart
+    spawnOnOnce "E1" myBrowser
     setWMName "LG3D"
 
 -- =============================================================================

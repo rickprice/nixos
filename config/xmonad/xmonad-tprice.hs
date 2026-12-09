@@ -40,16 +40,6 @@ myModMask = mod4Mask
 myTerminal    = "wezterm"
 myBrowser     = "google-chrome-stable --new-window https://www.google.com"
 
--- Chrome's encrypted sync/cookie storage depends on KWallet (the Secret
--- Service backend) already being unlocked by the time Chrome starts. At
--- login both kwallet-pam-unlock.service and this autostart fire together
--- under graphical-session.target with no ordering between them, so Chrome
--- can win the race and start before the wallet is unlocked -- it then
--- silently falls back to a throwaway encryption key for that session,
--- which can't decrypt the previously-stored sync token, forcing a
--- re-login. Block on the unlock (idempotent and fast if already unlocked)
--- before exec'ing Chrome so it never starts ahead of the wallet.
-myBrowserAutostart = "sh -c 'systemctl --user start kwallet-pam-unlock.service; exec " ++ myBrowser ++ "'"
 
 myFileManager = "pcmanfm"
 
@@ -329,7 +319,7 @@ myStartupHook = do
     -- System defaults to Dvorak for fprice's login/console; override with two
     -- XKB groups so tprice's session starts on QWERTY with Dvorak available.
     spawn "setxkbmap -layout us,us -variant ,dvorak"
-    spawnOnOnce "TP1" myBrowserAutostart
+    spawnOnOnce "TP1" myBrowser
     setWMName "LG3D"
 
     spawn myNotifyXmonadReady
