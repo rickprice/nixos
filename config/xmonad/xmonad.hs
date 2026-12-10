@@ -162,11 +162,11 @@ uWorkspaceKeys = wsKeys uWorkspaceKeyPrefix uWorkspaceDisplayPrefix uDesktops uD
 myExtraWorkspaces hostname | hostnameWork `isPrefixOf` hostname = ["IM", "MAIL", "ADM", "SCRATCH", "ZM", "DOC", "NSP"]
 myExtraWorkspaces _ = ["IM", "MAIL", "ADM", "SCRATCH", "ZM", "DOC", "NSP"]
 
-myWorkspaces hostname | hostnameWork `isPrefixOf` hostname = wWorkspaces ++ myExtraWorkspaces hostname ++ tWorkspaces ++ fWorkspaces ++ uWorkspaces
--- daw also runs the non-fprice.nix UMC404HD audio-workstation services
--- (Non-Mixer-XT, TouchOSC) which doShift to U11/U13 in myManageHook below;
--- without uWorkspaces here those tags don't exist and doShift is a no-op.
-myWorkspaces "daw" = fWorkspaces ++ myExtraWorkspaces "daw" ++ uWorkspaces
+-- daw gets exactly fwork's desktops (W, TP, FP, U and the extras), so the
+-- same M-d keys land on the same workspaces on both machines. daw also needs
+-- uWorkspaces for the non-fprice.nix UMC404HD services (Non-Mixer-XT,
+-- TouchOSC), which doShift to U11/U13 in myManageHook below.
+myWorkspaces hostname | hostnameWork `isPrefixOf` hostname || hostname == "daw" = wWorkspaces ++ myExtraWorkspaces hostname ++ tWorkspaces ++ fWorkspaces ++ uWorkspaces
 myWorkspaces hostname = fWorkspaces ++ myExtraWorkspaces hostname
 
 -- Workspace navigation helpers
@@ -684,8 +684,7 @@ myStartupHook hostname = do
         then do
             spawnOn "MAIL" myEmailer
             spawnOn "ADM" myBrowser
-        else do
-            return ()
+        else when (hostname == "daw") $ spawnOn "ADM" myBrowser
 
     setWMName "LG3D"
 
