@@ -684,8 +684,7 @@ myStartupHook hostname = do
         then do
             spawnOn "MAIL" myEmailer
             spawnOn "ADM" myBrowser
-        else do
-            return ()
+        else when (hostname == "daw") $ spawnOn "ADM" myBrowser
 
     setWMName "LG3D"
 
