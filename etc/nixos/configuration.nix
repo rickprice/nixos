@@ -310,6 +310,11 @@ in
               "meta.v" = "C-v";
               "meta.x" = "C-x";
               "meta.a" = "C-a";
+              # ISO key beside daw's left shift; was unmapped (typed as a
+              # normal key). layer(shift) rather than aliasing to leftshift
+              # directly, per keyd's own warning, so it composes with the
+              # leftshift/rightshift capslock-timeout overloads below.
+              "102nd" = "layer(shift)";
             };
             fkey_remap = {
               f1 = "f13";
