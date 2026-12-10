@@ -524,7 +524,7 @@ in
         ls = "eza";
         ll = "eza -la";
         lt = "eza --tree";
-        update-nixos = "sudo nixos-rebuild switch --flake /etc/nixos#${config.networking.hostName}";
+        update-nixos = "sudo nixos-rebuild boot --flake /etc/nixos#${config.networking.hostName}";
       };
       histSize = 100000;
     };

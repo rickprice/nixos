@@ -491,7 +491,7 @@
         cat = "bat";
         grep = "rg";
 
-        rebuild = "sudo nixos-rebuild switch --flake /etc/nixos#${osConfig.networking.hostName}";
+        rebuild = "sudo nixos-rebuild boot --flake /etc/nixos#${osConfig.networking.hostName}";
       };
 
       history = {

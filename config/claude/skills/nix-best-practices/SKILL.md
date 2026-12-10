@@ -35,22 +35,26 @@ covered at the end.
   any shared module (`etc/nixos/configuration.nix`, anything under
   `config/modules`), since breaking one host via a shared module
   usually breaks all of them.
-- Before `nixos-rebuild switch`, build first:
+- Before `nixos-rebuild boot`, build first:
   `nixos-rebuild build --flake .#<host>` (or
   `nix build .#nixosConfigurations.<host>.config.system.build.toplevel`).
   This evaluates and builds the full closure without touching the
   running system, so a mistake is caught before anything is activated.
-- Diff the closure before switching —
+- Diff the closure before deploying —
   `nvd diff /run/current-system ./result` (or
   `nix store diff-closures /run/current-system ./result`) — to see
   exactly which packages and services would change. Reading this diff
   is the difference between an intentional rebuild and accidentally
   restarting every systemd unit because a shared dependency bumped.
-- `switch` is the one step that mutates the running system and what
-  you boot into next. For a disk-encrypted host (`daw`/`fwork`, via
-  `config/disko/encrypted.nix`), a broken boot is a meaningfully more
-  involved recovery than on a plainly-partitioned host — treat
-  `switch` with proportionally more care there.
+- Deploy with `nixos-rebuild boot`, not `switch`. `boot` installs the
+  new generation as the default for the next boot without touching the
+  running system, so a bad change can't break the live session, and the
+  previous generation stays in the boot menu as a rollback. Reboot
+  afterwards to apply it (the `rebuild` alias runs `boot`). `switch`
+  mutates the running system immediately; for a disk-encrypted host
+  (`daw`/`fwork`, via `config/disko/encrypted.nix`) a broken boot is a
+  meaningfully more involved recovery than on a plainly-partitioned
+  host, so prefer `boot` there especially.
 
 ## Module system priority (mkDefault / mkForce / mkMerge)
 

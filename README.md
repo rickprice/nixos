@@ -157,16 +157,18 @@ git clone https://github.com/rickprice/nixos.git ~/nixos
 
 ### 11. Rebuild to confirm everything is wired up
 
+Use `boot` rather than `switch`: it builds the new generation and makes it the default for the next boot without changing the running system, so a bad change can't break the live session and the previous generation stays in the boot menu as a rollback.
+
 ```bash
-sudo nixos-rebuild switch --flake /etc/nixos#<hostname>
+sudo nixos-rebuild boot --flake /etc/nixos#<hostname>
 ```
 
 If flakes are not yet enabled on the freshly booted system:
 ```bash
-sudo nixos-rebuild switch --flake /etc/nixos#<hostname> --option extra-experimental-features 'nix-command flakes'
+sudo nixos-rebuild boot --flake /etc/nixos#<hostname> --option extra-experimental-features 'nix-command flakes'
 ```
 
-After this first rebuild, flakes will be enabled and you can use the shell alias for future rebuilds:
+Reboot to apply it. After that, flakes will be enabled and you can use the shell alias (which runs `nixos-rebuild boot`; reboot afterwards to apply) for future rebuilds:
 ```bash
 rebuild
 ```
@@ -341,5 +343,5 @@ Each checkout's `.env` (used for running `sqlx migrate run`/`sqlx-cli` by hand, 
 ```bash
 nix flake update          # update all inputs
 nix flake update nixpkgs  # update only nixpkgs
-sudo nixos-rebuild switch --flake /etc/nixos#<hostname>
+sudo nixos-rebuild boot --flake /etc/nixos#<hostname>   # then reboot to apply
 ```
