@@ -98,8 +98,15 @@
 
       mobile = {
         fingerprint = {
+          # BOE NT156FHM-N43 -- daw's actual built-in panel (IdeaPad 3
+          # 15ITL6). The EDID that was here before (NE140FHM-N61, a 14"
+          # panel) didn't match any connected display, so autorandr never
+          # selected a profile on daw: its postswitch hooks (which arm the
+          # AND-gate for display-ready.target, see its definition below)
+          # never ran, so every app gated behind that target -- including
+          # obsidian.service -- never started.
           "eDP-1" =
-            "00ffffffffffff0009e5db0700000000011c0104a51f1178027d50a657529f27125054000000010101010101010101010101010101013a3880de703828403020360035ae1000001afb2c80de703828403020360035ae1000001a000000fe00424f452043510a202020202020000000fe004e4531343046484d2d4e36310a0043";
+            "00ffffffffffff0009e5d50800000000231d0104a5221378030b95935c59932a20505400000001010101010101010101010101010101043a803671381e403020360058c21000001a000000000000000000000000000000000000000000fe00424f452043510a202020202020000000fe004e5431353646484d2d4e34330a000e";
         };
         config = {
           "DP-1" = {
