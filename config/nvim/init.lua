@@ -335,7 +335,6 @@ pcall(require("obsidian").setup, {
     { name = "work",     path = "~/Documents/Personal/Dropbox/FrederickDocuments/MarkDownDocuments.work" },
   },
   daily_notes     = { folder = "journal/daily",  date_format = "%Y-%m-%d", alias_format = "%B %-d, %Y",         template = "daily-note.md" },
-  weekly_notes    = { folder = "journal/weekly", date_format = "%Y-W%V",   alias_format = "Week of %B %-d, %Y", template = "weekly-note.md" },
   completion      = { nvim_cmp = false, min_chars = 2 },
   templates       = { subdir = "templates", date_format = "%Y-%m-%d", time_format = "%H:%M" },
   legacy_commands = false,
@@ -391,21 +390,24 @@ map({"n","v"}, "<leader>cn", vim.lsp.buf.rename, { desc = "Rename" })
 map("n", "<leader>cs", "<cmd>SymbolsOutline<cr>", { desc = "Symbols Outline" })
 
 -- Obsidian
-map("n", "<leader>on",  "<cmd>ObsidianNew<cr>",         { desc = "New note" })
-map("n", "<leader>oo",  "<cmd>ObsidianOpen<cr>",        { desc = "Open in Obsidian" })
-map("n", "<leader>ob",  "<cmd>ObsidianBacklinks<cr>",   { desc = "Backlinks" })
-map("n", "<leader>otp", "<cmd>ObsidianTemplate<cr>",    { desc = "Insert template" })
-map("n", "<leader>op",  "<cmd>ObsidianPasteImg<cr>",    { desc = "Paste image" })
-map("n", "<leader>or",  "<cmd>ObsidianRename<cr>",      { desc = "Rename note" })
-map("n", "<leader>od",  "<cmd>ObsidianDailies<cr>",     { desc = "Daily notes" })
-map("n", "<leader>ot",  "<cmd>ObsidianToday<cr>",       { desc = "Today's note" })
-map("n", "<leader>oy",  "<cmd>ObsidianYesterday<cr>",   { desc = "Yesterday's note" })
-map("n", "<leader>otm", "<cmd>ObsidianTomorrow<cr>",    { desc = "Tomorrow's note" })
-map("n", "<leader>ow",  "<cmd>ObsidianWeek<cr>",        { desc = "This week's note" })
-map("n", "<leader>of",  "<cmd>ObsidianQuickSwitch<cr>", { desc = "Quick switch notes" })
-map("n", "<leader>os",  "<cmd>ObsidianSearch<cr>",      { desc = "Search notes" })
-map("n", "<leader>ol",  "<cmd>ObsidianLinks<cr>",       { desc = "Collect links" })
-map("n", "<leader>otg", "<cmd>ObsidianTags<cr>",        { desc = "Show tags" })
+-- legacy_commands = false above, so these must use the unified `:Obsidian
+-- <subcommand>` form; the old `ObsidianXxx` commands no longer exist.
+map("n", "<leader>on",  "<cmd>Obsidian new<cr>",          { desc = "New note" })
+map("n", "<leader>oo",  "<cmd>Obsidian open<cr>",         { desc = "Open in Obsidian" })
+map("n", "<leader>ob",  "<cmd>Obsidian backlinks<cr>",    { desc = "Backlinks" })
+map("n", "<leader>otp", "<cmd>Obsidian template<cr>",     { desc = "Insert template" })
+map("n", "<leader>op",  "<cmd>Obsidian paste_img<cr>",    { desc = "Paste image" })
+map("n", "<leader>or",  "<cmd>Obsidian rename<cr>",       { desc = "Rename note" })
+map("n", "<leader>od",  "<cmd>Obsidian dailies<cr>",      { desc = "Daily notes" })
+map("n", "<leader>ot",  "<cmd>Obsidian today<cr>",        { desc = "Today's note" })
+map("n", "<leader>oy",  "<cmd>Obsidian yesterday<cr>",    { desc = "Yesterday's note" })
+map("n", "<leader>otm", "<cmd>Obsidian tomorrow<cr>",     { desc = "Tomorrow's note" })
+map("n", "<leader>of",  "<cmd>Obsidian quick_switch<cr>", { desc = "Quick switch notes" })
+map("n", "<leader>os",  "<cmd>Obsidian search<cr>",       { desc = "Search notes" })
+map("n", "<leader>ol",  "<cmd>Obsidian links<cr>",        { desc = "Collect links" })
+map("n", "<leader>otg", "<cmd>Obsidian tags<cr>",         { desc = "Show tags" })
+-- <leader>ow (ObsidianWeek) dropped: weekly notes were removed from
+-- obsidian.nvim upstream; there's no subcommand to map it to anymore.
 
 -- Custom: run external command on visual selection
 map("v", "<leader>H", function()
