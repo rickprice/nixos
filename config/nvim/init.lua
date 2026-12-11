@@ -99,6 +99,7 @@ setup_all({
   { "neogit" },
   { "telescope" },
   { "todo-comments" },
+  { "markview" },
 })
 
 -- ── Colorscheme ───────────────────────────────────────────────────────────

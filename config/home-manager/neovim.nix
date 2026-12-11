@@ -34,6 +34,9 @@
       hop-nvim
       telescope-nvim
 
+      # Markdown
+      markview-nvim
+
       # Marks
       marks-nvim
 
