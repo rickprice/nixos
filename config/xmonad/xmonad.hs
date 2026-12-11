@@ -441,8 +441,11 @@ myManageHook =
         -- Started by a systemd --user service (before XMonad), not spawnOn.
         , className =? "Guitarix" --> doShift "U11"
         -- Started by a systemd --user service (before XMonad), not spawnOn.
+        , className =? "neovide" --> doShift "ADM"
         -- Obsidian's WM_CLASS class is "md.obsidian.Obsidian", not "Obsidian"
-        -- (reverse-domain style id), confirmed via xprop.
+        -- (reverse-domain style id), confirmed via xprop. No longer started
+        -- as a service (see neovide.nix), but still pinned to ADM if run
+        -- manually.
         , className =? "md.obsidian.Obsidian" --> doShift "ADM"
         -- Started by a systemd --user service (before XMonad), not spawnOn.
         , className =? "qpwgraph" --> doShift "U12"

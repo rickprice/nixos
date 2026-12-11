@@ -104,7 +104,7 @@
           # selected a profile on daw: its postswitch hooks (which arm the
           # AND-gate for display-ready.target, see its definition below)
           # never ran, so every app gated behind that target -- including
-          # obsidian.service -- never started.
+          # neovide.service -- never started.
           "eDP-1" =
             "00ffffffffffff0009e5d50800000000231d0104a5221378030b95935c59932a20505400000001010101010101010101010101010101043a803671381e403020360058c21000001a000000000000000000000000000000000000000000fe00424f452043510a202020202020000000fe004e5431353646484d2d4e34330a000e";
         };
@@ -431,7 +431,7 @@
     };
 
     # Single gate for every GUI app whose window placement/geometry depends on
-    # the monitor layout (TouchOSC, midi-staff-trainer, guitarix, obsidian,
+    # the monitor layout (TouchOSC, midi-staff-trainer, guitarix, neovide,
     # qpwgraph, non-mixer-xt -- see their Unit comments -- plus midi-daemon,
     # which isn't a window itself but has to start between non-mixer-xt and
     # touchosc, both of which are gated here). Deliberately not WantedBy
@@ -459,7 +459,7 @@
           # touchosc.service: disabled 2026-11-20, see non-fprice.nix.
           "midi-staff-trainer.service"
           "guitarix.service"
-          "obsidian.service"
+          "neovide.service"
           "qpwgraph.service"
         ];
       };

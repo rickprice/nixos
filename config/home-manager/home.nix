@@ -25,7 +25,7 @@ _:
     ./fprice/autorandr.nix
     ./fprice/discord.nix
     ./fprice/guitarix.nix
-    ./fprice/obsidian.nix
+    ./fprice/neovide.nix
     ./fprice/qpwgraph.nix
     ./fprice/midi-staff-trainer.nix
     ./fprice/dunst.nix
