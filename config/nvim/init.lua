@@ -331,7 +331,7 @@ require("typescript-tools").setup({
 -- pcall: vaults may not exist on this machine (e.g. Dropbox not synced)
 pcall(require("obsidian").setup, {
   workspaces = {
-    { name = "personal", path = "~/Documents/Personal/Dropbox/FrederickDocuments/MarkDownDocuments.personal" },
+    { name = "personal", path = "~/Documents/Personal/Dropbox/FrederickDocuments/MarkDownDocuments.personal/personal-vault" },
     { name = "work",     path = "~/Documents/Personal/Dropbox/FrederickDocuments/MarkDownDocuments.work" },
   },
   daily_notes     = { folder = "journal/daily",  date_format = "%Y-%m-%d", alias_format = "%B %-d, %Y",         template = "daily-note.md" },
