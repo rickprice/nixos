@@ -62,6 +62,7 @@ vim.o.whichwrap    = vim.o.whichwrap .. "<,>"
 -- and Nerd Font glyphs built in, installed via home-manager's neovim.nix.
 if vim.g.neovide then
   vim.o.guifont = "JetBrainsMono Nerd Font Mono:h11"
+  vim.g.neovide_cursor_animation_length = 0
 end
 
 -- ── Autocmds ──────────────────────────────────────────────────────────────
