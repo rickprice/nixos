@@ -3,7 +3,13 @@
 { pkgs, ... }:
 
 {
-  home.packages = [ pkgs.neovide ];
+  home.packages = [
+    pkgs.neovide
+    # Gives Neovide the same font WezTerm uses by default (its built-in
+    # JetBrains Mono + Symbols Nerd Font Mono fallback) in a single font,
+    # since Neovide can't fall back across fonts the way WezTerm does.
+    pkgs.nerd-fonts.jetbrains-mono
+  ];
 
   programs.neovim = {
     enable = true;

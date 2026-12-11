@@ -55,6 +55,15 @@ opt.wrap           = true
 opt.wrapscan       = false
 vim.o.whichwrap    = vim.o.whichwrap .. "<,>"
 
+-- ── Neovide ───────────────────────────────────────────────────────────────
+-- Match WezTerm, which renders with its built-in JetBrains Mono + Symbols
+-- Nerd Font Mono fallback (see `wezterm ls-fonts`). Neovide has no terminal
+-- font fallback chain to inherit, so it needs one font with both ligatures
+-- and Nerd Font glyphs built in, installed via home-manager's neovim.nix.
+if vim.g.neovide then
+  vim.o.guifont = "JetBrainsMono Nerd Font Mono:h11"
+end
+
 -- ── Autocmds ──────────────────────────────────────────────────────────────
 vim.api.nvim_create_autocmd("TextYankPost", {
   callback = function() vim.highlight.on_yank({ on_visual = true }) end,
