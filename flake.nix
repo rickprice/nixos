@@ -260,6 +260,12 @@
           ./config/modules/laptop.nix
           (import ./config/modules/onepassword.nix "tprice")
           { home-manager.users.tprice = import ./config/home-manager/tprice.nix; }
+          {
+            # No tap-to-click on tprice's touchpad, same as daw (tapping = false
+            # also disables tap-and-drag). X11 xserver libinput setting, so it
+            # covers the XMonad session; Plasma keeps its own touchpad settings.
+            services.libinput.touchpad.tapping = false;
+          }
         ];
         eric = mkHost "eric" ./config/disko/plain.nix [
           ./config/modules/laptop.nix
