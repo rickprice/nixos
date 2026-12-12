@@ -1,4 +1,8 @@
 _: {
+  # No tap-to-click (also disables tap-and-drag, i.e. double-tap); matches
+  # daw's explicit touchpad settings in flake.nix. Physical clicks still work.
+  services.libinput.touchpad.tapping = false;
+
   # power-profiles-daemon conflicts with TLP; disable it so TLP owns the CPU.
   services.power-profiles-daemon.enable = false;
 
