@@ -534,6 +534,15 @@ in
       histSize = 100000;
     };
 
+    # System-wide (not per-user home-manager): covers accounts without a
+    # home-manager profile on a given host, e.g. fprice logging into the
+    # tprice/eric laptops, where only tprice/eric's home-manager profile is
+    # wired up.
+    zoxide = {
+      enable = true;
+      enableZshIntegration = true;
+    };
+
     # Install firefox.
     firefox.enable = true;
 
