@@ -186,7 +186,10 @@ in
           "pipewire.service"
           "wireplumber.service"
         ];
-        PartOf = [ "graphical-session.target" ];
+        PartOf = [
+          "graphical-session.target"
+          "audio-apps.target"
+        ];
         StartLimitIntervalSec = 60;
         StartLimitBurst = 5;
         # midi-auto-connector takes no --config flag -- it reads its rules
@@ -207,7 +210,8 @@ in
         RestartMaxDelaySec = "32s";
         TimeoutStopSec = 10;
       };
-      Install.WantedBy = [ "graphical-session.target" ];
+      # No Install.WantedBy: started by audio-apps.target
+      # (fprice/audio-apps.nix), like the rest of the audio apps.
     };
 
     non-mixer-xt = {
@@ -217,9 +221,9 @@ in
         # mount; rclone-dropbox is Type=notify, so After=/Requires= here
         # actually blocks until the mount is ready, not just until rclone has
         # been forked.
-        # Not WantedBy anything -- only started via display-ready.target (see
-        # home.nix) so its window doesn't map before the monitor layout
-        # settles.
+        # Not WantedBy anything -- only started via audio-apps.target, which
+        # itself waits for display-ready.target (see fprice/autorandr.nix) so
+        # its window doesn't map before the monitor layout settles.
         After = [
           "graphical-session.target"
           "display-ready.target"
@@ -228,7 +232,10 @@ in
           "rclone-dropbox.service"
         ];
         Requires = [ "rclone-dropbox.service" ];
-        PartOf = [ "graphical-session.target" ];
+        PartOf = [
+          "graphical-session.target"
+          "audio-apps.target"
+        ];
         StartLimitIntervalSec = 60;
         StartLimitBurst = 5;
       };
@@ -270,7 +277,10 @@ in
           "pipewire.service"
           "wireplumber.service"
         ];
-        PartOf = [ "graphical-session.target" ];
+        PartOf = [
+          "graphical-session.target"
+          "audio-apps.target"
+        ];
         StartLimitIntervalSec = 60;
         StartLimitBurst = 5;
         # midi-daemon reads --config/--routes from /etc/midi-daemon, a

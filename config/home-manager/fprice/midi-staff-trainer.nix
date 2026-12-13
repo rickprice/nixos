@@ -7,8 +7,9 @@
   systemd.user.services.midi-staff-trainer = {
     Unit = {
       Description = "MIDI Staff Trainer";
-      # Not WantedBy anything -- only started via display-ready.target (see
-      # its definition above). This app reads display geometry once at
+      # Not WantedBy anything -- only started via audio-apps.target (see
+      # fprice/audio-apps.nix), which waits for display-ready.target.
+      # This app reads display geometry once at
       # startup and never re-checks it, so ordering alone (After=
       # autorandr.service) wasn't enough: it could still start against a
       # not-yet-corrected profile from the login race those commits fixed
@@ -18,7 +19,10 @@
         "graphical-session.target"
         "display-ready.target"
       ];
-      PartOf = [ "graphical-session.target" ];
+      PartOf = [
+        "graphical-session.target"
+        "audio-apps.target"
+      ];
       StartLimitIntervalSec = 60;
       StartLimitBurst = 5;
     };

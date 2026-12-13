@@ -23,6 +23,7 @@ _:
     ./fprice/claude-skills.nix
     ./fprice/libfm.nix
     ./fprice/autorandr.nix
+    ./fprice/audio-apps.nix
     ./fprice/discord.nix
     ./fprice/guitarix.nix
     ./fprice/neovide.nix

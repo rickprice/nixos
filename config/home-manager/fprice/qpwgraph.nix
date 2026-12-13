@@ -8,16 +8,19 @@
   systemd.user.services.qpwgraph = {
     Unit = {
       Description = "QPWGraph PipeWire patchbay";
-      # Not WantedBy anything -- only started via display-ready.target (see
-      # its definition above), so its window doesn't map before the monitor
-      # layout settles.
+      # Not WantedBy anything -- only started via audio-apps.target (see
+      # fprice/audio-apps.nix), which waits for display-ready.target, so
+      # its window doesn't map before the monitor layout settles.
       After = [
         "graphical-session.target"
         "display-ready.target"
         "pipewire.service"
         "wireplumber.service"
       ];
-      PartOf = [ "graphical-session.target" ];
+      PartOf = [
+        "graphical-session.target"
+        "audio-apps.target"
+      ];
       StartLimitIntervalSec = 60;
       StartLimitBurst = 5;
     };
