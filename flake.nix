@@ -155,6 +155,14 @@
             # 9000: midi-daemon OSC (non-fprice.nix systemd --user service); only
             # needed where that service actually runs.
             { networking.firewall.allowedUDPPorts = [ 9000 ]; }
+            ({ lib, ... }: {
+              # Audio/MIDI apps (Non-Mixer-XT, midi-daemon, Guitarix, ...) don't
+              # start at login on daw: audio-apps.target is left disabled here.
+              # Start them with `audio-on` (systemctl --user start
+              # audio-apps.target). PipeWire itself still starts as normal.
+              home-manager.users.fprice.systemd.user.targets.audio-apps.Install.WantedBy =
+                lib.mkForce [ ];
+            })
             ./config/modules/daw-power.nix
             {
               # daw (IdeaPad 3 15ITL6, Tiger Lake) has Intel VMD enabled in the

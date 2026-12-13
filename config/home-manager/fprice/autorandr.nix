@@ -453,14 +453,12 @@
           "xmonad-ready.service"
           "autorandr-settled.service"
         ];
+        # The audio/MIDI apps (non-mixer-xt, midi-daemon, guitarix,
+        # qpwgraph, midi-staff-trainer) moved behind audio-apps.target
+        # (fprice/audio-apps.nix), which is WantedBy this target where it's
+        # enabled (fwork) and started by hand elsewhere (daw).
         Wants = [
-          "non-mixer-xt.service"
-          "midi-daemon.service"
-          # touchosc.service: disabled 2026-11-20, see non-fprice.nix.
-          "midi-staff-trainer.service"
-          "guitarix.service"
           "neovide.service"
-          "qpwgraph.service"
         ];
       };
     };
