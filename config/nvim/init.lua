@@ -392,20 +392,21 @@ map("n", "<leader>cs", "<cmd>SymbolsOutline<cr>", { desc = "Symbols Outline" })
 -- Obsidian
 -- legacy_commands = false above, so these must use the unified `:Obsidian
 -- <subcommand>` form; the old `ObsidianXxx` commands no longer exist.
+-- Nothing else starts with <leader>ot, so it fires at once with no Enter or wait.
 map("n", "<leader>on",  "<cmd>Obsidian new<cr>",          { desc = "New note" })
 map("n", "<leader>oo",  "<cmd>Obsidian open<cr>",         { desc = "Open in Obsidian" })
 map("n", "<leader>ob",  "<cmd>Obsidian backlinks<cr>",    { desc = "Backlinks" })
-map("n", "<leader>otp", "<cmd>Obsidian template<cr>",     { desc = "Insert template" })
+map("n", "<leader>oi",  "<cmd>Obsidian template<cr>",     { desc = "Insert template" })
 map("n", "<leader>op",  "<cmd>Obsidian paste_img<cr>",    { desc = "Paste image" })
 map("n", "<leader>or",  "<cmd>Obsidian rename<cr>",       { desc = "Rename note" })
 map("n", "<leader>od",  "<cmd>Obsidian dailies<cr>",      { desc = "Daily notes" })
 map("n", "<leader>ot",  "<cmd>Obsidian today<cr>",        { desc = "Today's note" })
 map("n", "<leader>oy",  "<cmd>Obsidian yesterday<cr>",    { desc = "Yesterday's note" })
-map("n", "<leader>otm", "<cmd>Obsidian tomorrow<cr>",     { desc = "Tomorrow's note" })
+map("n", "<leader>om",  "<cmd>Obsidian tomorrow<cr>",     { desc = "Tomorrow's note" })
 map("n", "<leader>of",  "<cmd>Obsidian quick_switch<cr>", { desc = "Quick switch notes" })
 map("n", "<leader>os",  "<cmd>Obsidian search<cr>",       { desc = "Search notes" })
 map("n", "<leader>ol",  "<cmd>Obsidian links<cr>",        { desc = "Collect links" })
-map("n", "<leader>otg", "<cmd>Obsidian tags<cr>",         { desc = "Show tags" })
+map("n", "<leader>og",  "<cmd>Obsidian tags<cr>",         { desc = "Show tags" })
 -- <leader>ow (ObsidianWeek) dropped: weekly notes were removed from
 -- obsidian.nvim upstream; there's no subcommand to map it to anymore.
 
