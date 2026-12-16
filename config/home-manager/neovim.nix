@@ -9,6 +9,14 @@
     # JetBrains Mono + Symbols Nerd Font Mono fallback) in a single font,
     # since Neovide can't fall back across fonts the way WezTerm does.
     pkgs.nerd-fonts.jetbrains-mono
+    # snacks.nvim's image module shells out to `gs` to render PDFs inline,
+    # to `magick`/`convert` to display non-PNG images, and to `mmdc` to
+    # render Mermaid diagrams (provided here by mermaid-rs-renderer; see
+    # config/packages/mermaid-rs-renderer.nix and the `image.convert.mermaid`
+    # override in config/nvim/init.lua).
+    pkgs.ghostscript
+    pkgs.imagemagick
+    pkgs.mermaid-rs-renderer
   ];
 
   programs.neovim = {

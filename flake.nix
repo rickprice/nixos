@@ -48,6 +48,7 @@
               non-timeline-xt = prev.callPackage ./config/packages/non-timeline-xt.nix { };
               protokol = prev.callPackage ./config/packages/protokol.nix { };
               midi-daemon = prev.callPackage ./config/packages/midi-daemon.nix { };
+              mermaid-rs-renderer = prev.callPackage ./config/packages/mermaid-rs-renderer.nix { };
               midi-auto-connector = prev.callPackage ./config/packages/midi-auto-connector.nix { };
               volumepanningstereo-lv2 = prev.callPackage ./config/packages/volumepanningstereo-lv2.nix { };
               name-time-period = prev.callPackage ./config/packages/name-time-period.nix { };
@@ -160,8 +161,7 @@
               # start at login on daw: audio-apps.target is left disabled here.
               # Start them with `audio-on` (systemctl --user start
               # audio-apps.target). PipeWire itself still starts as normal.
-              home-manager.users.fprice.systemd.user.targets.audio-apps.Install.WantedBy =
-                lib.mkForce [ ];
+              home-manager.users.fprice.systemd.user.targets.audio-apps.Install.WantedBy = lib.mkForce [ ];
             })
             ./config/modules/daw-power.nix
             {

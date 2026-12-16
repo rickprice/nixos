@@ -243,6 +243,19 @@ require("which-key").setup()
 require("snacks").setup({
   terminal = { enabled = true },
   zen      = { enabled = true },
+  image = {
+    -- snacks hardcodes the command name `mmdc` (mermaid-cli) for Mermaid
+    -- rendering; mermaid-rs-renderer's `mmdr` binary is symlinked to that
+    -- name (see config/packages/mermaid-rs-renderer.nix) but doesn't
+    -- understand mermaid-cli's flags (no `-b`/background, no `-s`/scale),
+    -- so its args are overridden here to match mmdr's CLI instead.
+    convert = {
+      mermaid = function()
+        local theme = vim.o.background == "light" and "neutral" or "dark"
+        return { "-i", "{src}", "-o", "{file}", "-e", "png", "-t", theme }
+      end,
+    },
+  },
 })
 -- zen-mode.nvim used to provide this command; kept for muscle memory now
 -- that Snacks.zen() replaces it.
