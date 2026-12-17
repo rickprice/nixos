@@ -148,6 +148,7 @@
             ./config/disko/encrypted.nix
             ./config/modules/umc404hd-udev.nix
             ./config/modules/umc404hd-pipewire.nix
+            ./config/modules/zoom-h6-pipewire.nix
             (import ./config/modules/onepassword.nix "fprice")
             musnix.nixosModules.musnix
             ./config/modules/musnix-audio.nix
@@ -232,6 +233,7 @@
         fwork = mkDvorakHost "fwork" ./config/disko/encrypted.nix [
           ./config/modules/umc404hd-udev.nix
           ./config/modules/umc404hd-pipewire.nix
+          ./config/modules/zoom-h6-pipewire.nix
           ./config/modules/syncthing.nix
           ./config/modules/virtualisation.nix
           ./config/modules/fan-control.nix
