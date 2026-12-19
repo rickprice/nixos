@@ -193,7 +193,6 @@
               kumppa --root \n\
           - GL: lament --root \n\
               moire2 --root \n\
-          - GL: sonar --root \n\
             GL: stairs --root \n\
               truchet --root \n\
           -   vidwhacker --root \n\
