@@ -173,7 +173,7 @@ myManageHook =
         [ manageSpawn
         , manageDocks
         , customInsertPosition
-        , className =? "trayer" --> doIgnore
+        , className =? "stalonetray" --> doIgnore
         , className =? "meteo-qt"  --> doFloat
         , className =? "discord"   --> doShift "IM"
         , className =? "Slack"     --> doShift "IM"

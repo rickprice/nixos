@@ -31,14 +31,14 @@ let
 in
 rustPlatform.buildRustPackage rec {
   pname = "label-qr-gui";
-  version = "0.6.0";
+  version = "0.6.4";
 
   src = fetchCrate {
     inherit pname version;
-    hash = "sha256-Df7CI5qGvUGVBuL+T5B8/NJ3ogEirOeTmOpvZO9lncA=";
+    hash = "sha256-zEzL0uDoedLzAzbG5/YhbUedrx432sBf0CLsz+ACQ1I=";
   };
 
-  cargoHash = "sha256-dMvCyp5aXTYXl5FeIvv7anfjLVavWldY4YBRsqrUZlI=";
+  cargoHash = "sha256-QjvaiKGmkEh4FSZHgioPQfOXtruI/SIw1FwQSnHCT6g=";
 
   nativeBuildInputs = [
     pkg-config

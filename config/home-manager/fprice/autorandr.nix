@@ -18,7 +18,7 @@
     hooks.postswitch = {
       "05_restart_trayer" = ''
         #! /usr/bin/bash
-        systemctl --user restart trayer.service
+        systemctl --user restart stalonetray.service
       '';
 
       "07_numlock" = ''
@@ -27,7 +27,7 @@
       '';
 
       # Decoupled from autorandr.service itself: setting the wallpaper needs
-      # the Dropbox mount, but trayer/numlock/keyboard above don't, and
+      # the Dropbox mount, but stalonetray/numlock/keyboard above don't, and
       # shouldn't fail just because Dropbox is unreachable. This hook only
       # kicks off autorandr-wallpaper.service and doesn't wait on it or
       # propagate its failure.
@@ -345,7 +345,7 @@
 
       # Split out from autorandr.service: setting the wallpaper needs the
       # Dropbox mount to be up, but the rest of autorandr's postswitch hooks
-      # (trayer, numlock, keyboard layout) don't and shouldn't fail just because
+      # (stalonetray, numlock, keyboard layout) don't and shouldn't fail just because
       # Dropbox is unreachable. Runs once at login (WantedBy) and is re-triggered
       # on every display change by the 10_setup_feh postswitch hook above.
       autorandr-wallpaper = {

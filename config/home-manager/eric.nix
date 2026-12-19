@@ -67,7 +67,7 @@
       xmobar
       wezterm
       dunst
-      trayer
+      stalonetray
       xscreensaver
       cbatticon
       polkit_gnome
@@ -791,7 +791,7 @@
         Description = "Battery status tray icon";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
         ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -861,9 +861,9 @@
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    trayer = {
+    stalonetray = {
       Unit = {
-        Description = "Trayer system tray";
+        Description = "stalonetray system tray";
         After = [ "graphical-session.target" ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -871,7 +871,7 @@
       };
       Service = {
         Type = "simple";
-        ExecStart = "${pkgs.trayer}/bin/trayer --edge top --align right --widthtype request --SetDockType true --SetPartialStrut true --expand true --tint 0x000000 --height 36";
+        ExecStart = "${pkgs.stalonetray}/bin/stalonetray --geometry 1x1-0+0 --grow-gravity NE --icon-gravity NE --icon-size 36 --slot-size 36 --kludges force_icons_size --window-type dock --window-strut top --skip-taskbar --sticky --background \"#000000\"";
         Restart = "on-failure";
         RestartSec = 1;
         RestartSteps = 4;
@@ -886,7 +886,7 @@
         Description = "PulseAudio system tray";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
         ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;

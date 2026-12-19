@@ -1,5 +1,25 @@
 { pkgs, ... }:
 
+let
+  # services.pipewire.jack.enable is deprecated (it put PipeWire's libjack on
+  # a global LD_LIBRARY_PATH), so each JACK-capable app is wrapped instead:
+  # every executable in bin/ gets PipeWire's JACK library first on its
+  # LD_LIBRARY_PATH, so it talks to PipeWire rather than looking for a real
+  # jackd. Anything not wrapped here can still be run as `pw-jack <app>`.
+  withPipewireJack =
+    pkg:
+    pkgs.symlinkJoin {
+      name = "${pkg.pname or pkg.name}-pw-jack";
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        for f in "$out"/bin/*; do
+          [ -x "$f" ] && [ ! -d "$f" ] || continue
+          wrapProgram "$f" --prefix LD_LIBRARY_PATH : "${pkgs.pipewire.jack}/lib"
+        done
+      '';
+    };
+in
 {
   home.packages = with pkgs; [
     # CLI essentials
@@ -20,7 +40,7 @@
     tree
     usbutils # lsusb
     pandoc # universal document converter
-    texlive.combined.scheme-full # pdflatex, for pandoc's PDF export
+    texliveFull # pdflatex, for pandoc's PDF export
 
     # Dev tools
     git
@@ -77,56 +97,39 @@
     ))
 
     # Audio production
-    # Wrap Ardour so it links against PipeWire's JACK library instead of the
-    # real JACK, for the same reason Carla and Guitarix are wrapped.
-    (pkgs.symlinkJoin {
-      name = "ardour";
-      paths = [ pkgs.ardour ];
-      nativeBuildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/ardour9 \
-          --prefix LD_LIBRARY_PATH : "${pkgs.pipewire.jack}/lib"
-      '';
-    })
+    # Ardour, Carla and the rest link against PipeWire's JACK library instead
+    # of the real JACK (see withPipewireJack above). Without this, Carla's
+    # JACK backend can't connect to PipeWire and the plugin scanner never
+    # initialises.
+    (withPipewireJack ardour)
     calf
     guitarix-wrapped
-    # Wrap Carla so it links against PipeWire's JACK library instead of the
-    # real JACK. Without this, Carla's JACK backend can't connect to PipeWire
-    # and the plugin scanner never initialises.
-    (pkgs.symlinkJoin {
-      name = "carla";
-      paths = [ pkgs.carla ];
-      nativeBuildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/carla \
-          --prefix LD_LIBRARY_PATH : "${pkgs.pipewire.jack}/lib"
-      '';
-    })
+    (withPipewireJack carla)
     pkgs.pipewire.jack # provides pw-jack for running any JACK app under PipeWire
     qpwgraph
     midisnoop
-    touchosc
-    protokol # Hexler's MIDI/OSC/gamepad input monitor
+    (withPipewireJack touchosc)
+    (withPipewireJack protokol) # Hexler's MIDI/OSC/gamepad input monitor
     liblo # oscsend / oscdump / oscsendfile CLI tools for OSC debugging
 
-    lsp-plugins
-    sfizz-ui
-    x42-plugins
+    (withPipewireJack lsp-plugins)
+    (withPipewireJack sfizz-ui)
+    (withPipewireJack x42-plugins)
     # x42-gmsynth
     # x42-avldrums
-    dragonfly-reverb
+    (withPipewireJack dragonfly-reverb)
     caps # Tim Goetze PlateX2 and others
 
     # Music notation
     musescore
     lilypond
     frescobaldi
-    denemo
-    rosegarden
+    (withPipewireJack denemo)
+    (withPipewireJack rosegarden)
 
     # nvim-lilypond-suite dependencies
     zathura # PDF viewer with auto-reload for the compile-view cycle
-    fluidsynth # MIDI synthesizer (nvls player)
+    (withPipewireJack fluidsynth) # MIDI synthesizer (nvls player)
     soundfont-fluid # GM soundfont for fluidsynth
     ffmpeg # converts fluidsynth raw PCM output to mp3
 
@@ -142,7 +145,7 @@
     darktable-import-xmp
     label-qr-gui
     photo-splitter
-    ltc-tools
+    (withPipewireJack ltc-tools)
     (pkgs.writeShellScriptBin "BackupComputer" (builtins.readFile ../../scripts/BackupComputer.sh))
     (pkgs.writeShellScriptBin "ProcessRawImages" (builtins.readFile ../../scripts/ProcessRawImages.sh))
 
@@ -210,7 +213,7 @@
     gsimplecal
     wezterm
     dunst
-    trayer
+    stalonetray
     xkb-switch
     (pkgs.writeShellScriptBin "CopyQuarter" (builtins.readFile ../../scripts/CopyQuarter.sh))
     networkmanagerapplet

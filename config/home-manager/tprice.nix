@@ -32,7 +32,7 @@
       unzip
       tree
       pandoc # universal document converter
-      texlive.combined.scheme-full # pdflatex, for pandoc's PDF export
+      texliveFull # pdflatex, for pandoc's PDF export
 
       # Dev tools
       git
@@ -106,7 +106,7 @@
       gsimplecal
       wezterm
       dunst
-      trayer
+      stalonetray
       networkmanagerapplet
       xscreensaver
       udiskie
@@ -598,7 +598,7 @@
 
         "05_restart_trayer" = ''
           #! /usr/bin/bash
-          systemctl --user restart trayer.service
+          systemctl --user restart stalonetray.service
         '';
 
         "07_numlock" = ''
@@ -607,7 +607,7 @@
         '';
 
         # Decoupled from autorandr.service itself: setting the wallpaper needs
-        # the Dropbox mount, but trayer/numlock/keyboard above don't, and
+        # the Dropbox mount, but stalonetray/numlock/keyboard above don't, and
         # shouldn't fail just because Dropbox is unreachable. This hook only
         # kicks off autorandr-wallpaper.service and doesn't wait on it or
         # propagate its failure.
@@ -906,7 +906,7 @@
 
     # Split out from autorandr.service: setting the wallpaper needs the
     # Dropbox mount to be up, but the rest of autorandr's postswitch hooks
-    # (trayer, numlock, keyboard layout) don't and shouldn't fail just because
+    # (stalonetray, numlock, keyboard layout) don't and shouldn't fail just because
     # Dropbox is unreachable. Runs once at login (WantedBy) and is re-triggered
     # on every display change by the 10_setup_feh postswitch hook above.
     autorandr-wallpaper = {
@@ -1016,7 +1016,7 @@
         After = [
           "graphical-session.target"
           "display-ready.target"
-          "trayer.service"
+          "stalonetray.service"
         ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -1024,8 +1024,8 @@
       };
       Service = {
         Type = "simple";
-        # --start-minimized races trayer.service -- "After" only guarantees
-        # trayer's unit is active, not that it's finished registering with the
+        # --start-minimized races stalonetray.service -- "After" only guarantees
+        # stalonetray's unit is active, not that it's finished registering with the
         # tray protocol yet, so Discord can exit before a tray exists to
         # minimize into. fprice's working fwork config doesn't use this flag.
         ExecStart = "${pkgs.discord}/bin/discord";
@@ -1102,7 +1102,7 @@
         Description = "system-config-printer tray applet";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
           "dunst.service"
         ];
         PartOf = [ "graphical-session.target" ];
@@ -1126,7 +1126,7 @@
         Description = "Blueman Bluetooth manager applet";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
         ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -1149,7 +1149,7 @@
         Description = "Battery status tray icon";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
         ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -1225,9 +1225,9 @@
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    trayer = {
+    stalonetray = {
       Unit = {
-        Description = "Trayer system tray";
+        Description = "stalonetray system tray";
         After = [ "graphical-session.target" ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -1235,7 +1235,7 @@
       };
       Service = {
         Type = "simple";
-        ExecStart = "${pkgs.trayer}/bin/trayer --edge top --align right --widthtype request --SetDockType true --SetPartialStrut true --expand true --tint 0x000000 --height 36";
+        ExecStart = "${pkgs.stalonetray}/bin/stalonetray --geometry 1x1-0+0 --grow-gravity NE --icon-gravity NE --icon-size 36 --slot-size 36 --kludges force_icons_size --window-type dock --window-strut top --skip-taskbar --sticky --background \"#000000\"";
         Restart = "on-failure";
         RestartSec = 1;
         RestartSteps = 4;
@@ -1250,7 +1250,7 @@
         Description = "NetworkManager tray applet";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
           "dunst.service"
         ];
         PartOf = [ "graphical-session.target" ];
@@ -1274,7 +1274,7 @@
         Description = "PulseAudio system tray";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
         ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -1297,7 +1297,7 @@
         Description = "Udiskie automount tray";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
           "dunst.service"
         ];
         PartOf = [ "graphical-session.target" ];

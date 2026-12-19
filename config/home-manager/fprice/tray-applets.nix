@@ -2,9 +2,9 @@
 
 {
   systemd.user.services = {
-    trayer = {
+    stalonetray = {
       Unit = {
-        Description = "Trayer system tray";
+        Description = "stalonetray system tray";
         After = [ "graphical-session.target" ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -12,7 +12,7 @@
       };
       Service = {
         Type = "simple";
-        ExecStart = "${pkgs.trayer}/bin/trayer --edge top --align right --widthtype request --SetDockType true --SetPartialStrut true --expand true --tint 0x000000 --height 22 --monitor primary";
+        ExecStart = "${pkgs.stalonetray}/bin/stalonetray --geometry 1x1-0+0 --grow-gravity NE --icon-gravity NE --icon-size 22 --slot-size 22 --kludges force_icons_size --window-type dock --window-strut top --skip-taskbar --sticky --background \"#000000\" --monitor 0";
         Restart = "on-failure";
         RestartSec = 1;
         RestartSteps = 4;
@@ -27,7 +27,7 @@
         Description = "NetworkManager tray applet";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
           "dunst.service"
         ];
         PartOf = [ "graphical-session.target" ];
@@ -51,7 +51,7 @@
         Description = "PulseAudio system tray";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
         ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -74,7 +74,7 @@
         Description = "Udiskie automount tray";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
           "dunst.service"
         ];
         PartOf = [ "graphical-session.target" ];
@@ -98,7 +98,7 @@
         Description = "Blueman Bluetooth manager applet";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
         ];
         PartOf = [ "graphical-session.target" ];
         StartLimitIntervalSec = 60;
@@ -121,7 +121,7 @@
         Description = "system-config-printer tray applet";
         After = [
           "graphical-session.target"
-          "trayer.service"
+          "stalonetray.service"
           "dunst.service"
         ];
         PartOf = [ "graphical-session.target" ];

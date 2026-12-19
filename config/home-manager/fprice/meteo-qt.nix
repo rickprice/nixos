@@ -30,7 +30,7 @@
       Description = "Meteo-Qt weather tray applet";
       After = [
         "graphical-session.target"
-        "trayer.service"
+        "stalonetray.service"
       ];
       PartOf = [ "graphical-session.target" ];
       StartLimitIntervalSec = 60;

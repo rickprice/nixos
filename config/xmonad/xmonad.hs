@@ -426,7 +426,7 @@ myManageHook =
         [ manageSpawn
         , manageDocks
         , customInsertPosition
-        , className =? "trayer" --> doIgnore
+        , className =? "stalonetray" --> doIgnore
         , className =? "simple-scan" --> doSink
         , className =? "zoom" --> doShift "ZM"
         -- Session-restored Chrome windows carry their last _NET_WM_DESKTOP;
