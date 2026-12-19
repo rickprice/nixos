@@ -44,6 +44,7 @@
 , fetchFromGitHub
 , fetchurl
 , cmake
+, git
 , pkg-config
 , gtk3
 , alsa-lib
@@ -63,13 +64,13 @@
 }:
 
 let
-  version = "0.0.12";
+  version = "0.0.14";
 
   juceSrc = fetchFromGitHub {
     owner = "juce-framework";
     repo = "JUCE";
-    tag = "9.0.3";
-    hash = "sha256-eB5HvUiKXRAp53EApiX0jGNhXVtt83zD9TaNOhdQIjc=";
+    tag = "9.0.7";
+    hash = "sha256-0X8nP5T048zvleTWAK4jLvH5rDMYfIUE3q4BZuEyHy4=";
   };
 
   googletestSrc = fetchFromGitHub {
@@ -107,8 +108,8 @@ let
   neuralAmpModelerCoreSrc = fetchFromGitHub {
     owner = "sdatkinson";
     repo = "NeuralAmpModelerCore";
-    rev = "1f42f88535884450104b8711d7595019afa0495b";
-    hash = "sha256-IHBllDeZqiwwYAgKD+O22T6rmlXihNLfwD2GzosqV9M=";
+    rev = "a17870c3b0dfc0a3a49dc053d6f34d6bd2e7a018";
+    hash = "sha256-rUKHOBQ0mzXPXQcueaLuk8QcYbFNrxUif7BvZZngRO8=";
     fetchSubmodules = true;
   };
 
@@ -117,6 +118,16 @@ let
     repo = "AudioDSPTools";
     rev = "0827c6c2fc0deced568536142ea86f189e0b98a1";
     hash = "sha256-YIlYUT3Ju1lGXKmgTmKJMZ9XJQjHWAeCunLOuGvdHZQ=";
+    fetchSubmodules = true;
+  };
+
+  # Third submodule since 0.0.14: the simd engine for A2 models
+  # (plugin/CMakeLists.txt compiles two of its C files directly).
+  namA2EngineSrc = fetchFromGitHub {
+    owner = "tone-3000";
+    repo = "nam-a2-engine";
+    rev = "69e58b70d9c1bbc76befe88be1ecf23bf3603db3";
+    hash = "sha256-hyJeepZoUHm1SrRyx2WQJ57xoTFuGthRKMPXxVv8SnU=";
     fetchSubmodules = true;
   };
 in
@@ -129,7 +140,7 @@ stdenv.mkDerivation {
     owner = "tone-3000";
     repo = "tone3000-plugin";
     tag = "v${version}";
-    hash = "sha256-sF3iLSkEu/C4W1xLZsS6+Lz0RXhLDeZUpwcqdvNr6qQ=";
+    hash = "sha256-9cK5T8eMNtzZP+UduIEf6T2WPiFYNDGPuyEdgw7onkw=";
   };
 
   postUnpack = ''
@@ -141,9 +152,10 @@ stdenv.mkDerivation {
     cp -r --no-preserve=mode,ownership "${clapJuceExtensionsSrc}" "$sourceRoot/libs/clap-juce-extensions"
     cp -r --no-preserve=mode,ownership "${freetypeSrc}" "$sourceRoot/libs/freetype"
 
-    rm -rf "$sourceRoot/plugin/NeuralAmpModelerCore" "$sourceRoot/plugin/AudioDSPTools"
+    rm -rf "$sourceRoot/plugin/NeuralAmpModelerCore" "$sourceRoot/plugin/AudioDSPTools" "$sourceRoot/plugin/nam-a2-engine"
     cp -r --no-preserve=mode,ownership "${neuralAmpModelerCoreSrc}" "$sourceRoot/plugin/NeuralAmpModelerCore"
     cp -r --no-preserve=mode,ownership "${audioDspToolsSrc}" "$sourceRoot/plugin/AudioDSPTools"
+    cp -r --no-preserve=mode,ownership "${namA2EngineSrc}" "$sourceRoot/plugin/nam-a2-engine"
   '';
 
   # CPM_<NAME>_SOURCE needs an absolute path built from $sourceRoot, which
@@ -159,7 +171,8 @@ stdenv.mkDerivation {
     )
   '';
 
-  nativeBuildInputs = [ cmake pkg-config ];
+  # git: 0.0.14 applies its JUCE patch with `git apply` at configure time.
+  nativeBuildInputs = [ cmake git pkg-config ];
 
   buildInputs = [
     gtk3
