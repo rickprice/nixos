@@ -23,7 +23,7 @@
 
 stdenv.mkDerivation rec {
   pname = "non-timeline-xt";
-  version = "2.0.9";
+  version = "2.0.11";
 
   src = fetchFromGitHub {
     owner = "Stazed";
@@ -32,7 +32,7 @@ stdenv.mkDerivation rec {
     # Pulls in the nonlib/FL submodules this needs (same pinned commits as
     # non-mixer-xt's copies) instead of hand-fetching and splicing them in.
     fetchSubmodules = true;
-    hash = "sha256-D4zBaNtJxKR1GHOG1uJVto/3sViektg0v+LF/1UwpA4=";
+    hash = "sha256-vG6ceqxcQzfcPhkHvK8VLldfxQ2LDwSLOA1KFmbNntE=";
   };
 
   nativeBuildInputs = [

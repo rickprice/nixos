@@ -31,7 +31,7 @@
 
 stdenv.mkDerivation rec {
   pname = "non-mixer-xt";
-  version = "2.0.15";
+  version = "2.0.18";
 
   src = fetchFromGitHub {
     owner = "Stazed";
@@ -42,7 +42,7 @@ stdenv.mkDerivation rec {
     # simpler and more maintainable than hand-fetching nonlib/FL separately
     # and splicing them in via postUnpack.
     fetchSubmodules = true;
-    hash = "sha256-Snsk0PCwpjU8w0DmNsjOhgZlrFBrmlCLVBS5NC8/oNM=";
+    hash = "sha256-OFDcazd4zKe/kDbe2nAN6THmMFub95h1aGqqOt0M6A8=";
   };
 
   # nixpkgs' fltk splits cairo support into a separate static lib that
