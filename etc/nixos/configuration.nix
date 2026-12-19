@@ -269,8 +269,10 @@ in
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      # If you want to use JACK applications, uncomment this
-      jack.enable = true;
+      # No jack.enable: it's deprecated in 26.11 (global LD_LIBRARY_PATH).
+      # JACK apps are wrapped individually instead (withPipewireJack in
+      # config/home-manager/fprice/packages.nix, plus the non-*/guitarix/
+      # midisnoop/tone3000 wrappers); `pw-jack <app>` covers anything else.
     };
 
     # Enable touchpad support (enabled default in most desktopManager).
