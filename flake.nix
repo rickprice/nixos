@@ -2,10 +2,10 @@
   description = "NixOS configuration for daw, tprice, and eric";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -189,13 +189,13 @@
                 # daw is a laptop but shares fprice's home-manager config with
                 # fwork (a desktop with no battery), so the battery tray icon is
                 # added here rather than in tray-applets.nix. Same cbatticon
-                # service as tprice and eric; it docks into trayer.
+                # service as tprice and eric; it docks into stalonetray.
                 home-manager.users.fprice.systemd.user.services.cbatticon = {
                   Unit = {
                     Description = "Battery status tray icon";
                     After = [
                       "graphical-session.target"
-                      "trayer.service"
+                      "stalonetray.service"
                     ];
                     PartOf = [ "graphical-session.target" ];
                     StartLimitIntervalSec = 60;

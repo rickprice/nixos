@@ -210,7 +210,7 @@
     gsimplecal
     wezterm
     dunst
-    trayer
+    stalonetray
     xkb-switch
     (pkgs.writeShellScriptBin "CopyQuarter" (builtins.readFile ../../scripts/CopyQuarter.sh))
     networkmanagerapplet

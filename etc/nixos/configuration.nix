@@ -248,9 +248,12 @@ in
     avahi = {
       enable = true;
       nssmdns4 = true;
-      publish = {
-        enable = true;
-        userServices = true; # allows apps like TouchOSC to advertise services
+      # 26.11 moved these under settings; same effect as the old
+      # publish.enable + publish.userServices (which also set addresses).
+      settings.publish = {
+        disable-publishing = false;
+        disable-user-service-publishing = false; # allows apps like TouchOSC to advertise services
+        publish-addresses = true;
       };
     };
 

@@ -6,7 +6,7 @@
       Description = "Discord messaging client";
       After = [
         "graphical-session.target"
-        "trayer.service"
+        "stalonetray.service"
       ];
       PartOf = [ "graphical-session.target" ];
       StartLimitIntervalSec = 60;
