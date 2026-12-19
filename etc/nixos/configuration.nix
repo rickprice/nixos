@@ -566,6 +566,11 @@ in
     # security.wrappers.xscreensaver-auth and security.pam.services.xscreensaver
     # above provide the rest of that setup.
     xscreensaver.enable = true;
+    # 26.11's new security.wrappers integrity check refuses non-ELF wrapper
+    # targets, and nixpkgs' own sonar wrapper is a shell script (fakeroot),
+    # so it fails the whole system build. The sonar hack still runs without
+    # it, just with simulated pings instead of real ICMP ones.
+    xscreensaver.sonar.enable = lib.mkForce false;
   };
 
   # Define a user account. Don’t forget to set a password with ‘passwd’.
