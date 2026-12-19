@@ -67,7 +67,7 @@ end
 
 -- ── Autocmds ──────────────────────────────────────────────────────────────
 vim.api.nvim_create_autocmd("TextYankPost", {
-  callback = function() vim.highlight.on_yank({ on_visual = true }) end,
+  callback = function() vim.hl.on_yank({ on_visual = true }) end,
 })
 
 -- ── Filetype detection (Next.js) ──────────────────────────────────────────
@@ -104,7 +104,7 @@ end
 setup_all({
   { "marks" },
   { "nvim-autopairs" },
-  { "symbols-outline" },
+  { "outline" },
   { "mason" },
   { "neogit" },
   { "telescope" },
@@ -195,6 +195,15 @@ require("hop").setup()
 
 -- ── Noice ─────────────────────────────────────────────────────────────────
 require("noice").setup({
+  -- Route LSP hover/signature markdown through Noice's renderer (Treesitter
+  -- highlighting). Without these, :checkhealth noice warns that the two
+  -- vim.lsp.util functions aren't handled by Noice.
+  lsp = {
+    override = {
+      ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+      ["vim.lsp.util.stylize_markdown"]                = true,
+    },
+  },
   history = {
     view = "popup",
     opts = { enter = true, format = "details" },
@@ -348,7 +357,6 @@ pcall(require("obsidian").setup, {
     { name = "work",     path = "~/Documents/Personal/Dropbox/FrederickDocuments/MarkDownDocuments.work" },
   },
   daily_notes     = { folder = "journal/daily",  date_format = "%Y-%m-%d", alias_format = "%B %-d, %Y",         template = "daily-note.md" },
-  completion      = { nvim_cmp = false, min_chars = 2 },
   templates       = { subdir = "templates", date_format = "%Y-%m-%d", time_format = "%H:%M" },
   legacy_commands = false,
   note_id_func    = function(title)
@@ -400,7 +408,7 @@ map("n", "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>",    { desc = "Reject Claude
 map({"n","v"}, "<leader>cn", vim.lsp.buf.rename, { desc = "Rename" })
 
 -- Symbols outline
-map("n", "<leader>cs", "<cmd>SymbolsOutline<cr>", { desc = "Symbols Outline" })
+map("n", "<leader>cs", "<cmd>Outline<cr>", { desc = "Symbols Outline" })
 
 -- Obsidian
 -- legacy_commands = false above, so these must use the unified `:Obsidian

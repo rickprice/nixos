@@ -88,7 +88,7 @@
       nvim-notify # required by noice
       nvim-web-devicons # icons for telescope, trouble, etc.
       rainbow-delimiters-nvim
-      symbols-outline-nvim
+      outline-nvim # maintained fork of symbols-outline-nvim (which calls APIs removed in nvim 0.12)
       todo-comments-nvim
       trouble-nvim
       which-key-nvim
