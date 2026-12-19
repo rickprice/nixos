@@ -1,4 +1,4 @@
-{ lib, rustPlatform, fetchCrate, versionCheckHook }:
+{ lib, rustPlatform, fetchCrate, pkg-config, sqlite, versionCheckHook }:
 
 rustPlatform.buildRustPackage rec {
   pname = "darktable-import-xmp";
@@ -10,6 +10,11 @@ rustPlatform.buildRustPackage rec {
   };
 
   cargoHash = "sha256-rQF4DCNEdaNBWcdQ2XCeMmZ7qQ2TgEjfTAqzMQyToww=";
+
+  # rusqlite links the system libsqlite3 (no bundled feature); 26.11's
+  # rustPlatform no longer gets it onto the link path implicitly.
+  nativeBuildInputs = [ pkg-config ];
+  buildInputs = [ sqlite ];
 
   nativeInstallCheckInputs = [ versionCheckHook ];
   doInstallCheck = true;
