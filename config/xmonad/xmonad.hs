@@ -3,7 +3,7 @@
 {-# OPTIONS_GHC -Wno-missing-signatures -Wno-type-defaults #-}
 
 -- Base imports
-import Control.Monad (when)
+import Control.Monad (filterM, when)
 import Data.List
 import Data.Monoid (All (..))
 
@@ -712,7 +712,32 @@ myTrayQuery = className =? "stalonetray"
 myTrayEventHook :: Event -> X All
 myTrayEventHook =
     trayPaddingXmobarEventHook myTrayQuery "_XMONAD_TRAYPAD"
-        <> trayAbovePanelEventHook myTrayQuery (appName =? "xmobar")
+        <> trayAbovePanelEventHook myTrayQuery myBarQuery
+        <> trayAboveBarOnBarEventHook
+
+myBarQuery :: Query Bool
+myBarQuery = appName =? "xmobar"
+
+-- trayAbovePanelEventHook only reacts to the *tray* being restacked to the
+-- bottom; it misses xmobar mapping (or being raised) on top of a tray that is
+-- already running, e.g. when stalonetray's systemd service starts before
+-- xmonad spawns xmobar. xmobar then paints its blank tray padding over the
+-- icons. Cover that direction too: whenever xmobar maps or is restacked,
+-- raise any tray window that now sits below it.
+trayAboveBarOnBarEventHook :: Event -> X All
+trayAboveBarOnBarEventHook ev = do
+    case ev of
+        MapNotifyEvent{ev_window = w} -> raiseTraysBelow w
+        ConfigureEvent{ev_window = w} -> raiseTraysBelow w
+        _ -> pure ()
+    mempty
+  where
+    raiseTraysBelow bar = whenX (runQuery myBarQuery bar) $ withDisplay $ \dpy -> do
+        rootw <- asks theRoot
+        -- queryTree lists the root's children bottom-to-top.
+        (_, _, ws) <- io $ queryTree dpy rootw
+        traysBelow <- filterM (runQuery myTrayQuery) (takeWhile (/= bar) ws)
+        mapM_ (io . raiseWindow dpy) traysBelow
 
 -- =============================================================================
 -- MAIN
