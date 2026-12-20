@@ -324,6 +324,9 @@
       extraConfig = ''
         set -g mouse on
         set -g base-index 1
+        # Ctrl-b (tmux's default, and fprice's prefix) works alongside Ctrl-a.
+        set -g prefix2 C-b
+        bind C-b send-prefix -2
       '';
     };
 
