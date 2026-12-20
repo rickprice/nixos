@@ -2,6 +2,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# OPTIONS_GHC -Wno-missing-signatures -Wno-type-defaults #-}
 
+import Data.Monoid (All)
 import Data.Ratio
 import XMonad
 import XMonad.StackSet qualified as W
@@ -24,6 +25,7 @@ import XMonad.Layout.MultiColumns
 import XMonad.Layout.NoBorders (noBorders, smartBorders)
 import XMonad.Layout.ToggleLayouts
 import XMonad.Util.EZConfig
+import XMonad.Util.Hacks (trayAbovePanelEventHook, trayPaddingXmobarEventHook)
 import XMonad.Util.NamedActions
 import XMonad.Util.Loggers
 import XMonad.Util.NamedScratchpad
@@ -300,6 +302,23 @@ myStartupHook = do
     setWMName "LG3D"
 
 -- =============================================================================
+-- TRAY PADDING
+-- =============================================================================
+
+-- xmobar spans the full screen width and stalonetray (top-right, grows
+-- leftwards) sits on top of it. Whenever the tray resizes, publish its width
+-- as <hspace=N/> in _XMONAD_TRAYPAD; xmobarrc puts %_XMONAD_TRAYPAD% at the
+-- right end of its template, so the bar always leaves exactly enough room
+-- for however many tray icons there are.
+myTrayQuery :: Query Bool
+myTrayQuery = className =? "stalonetray"
+
+myTrayEventHook :: Event -> X All
+myTrayEventHook =
+    trayPaddingXmobarEventHook myTrayQuery "_XMONAD_TRAYPAD"
+        <> trayAbovePanelEventHook myTrayQuery (appName =? "xmobar")
+
+-- =============================================================================
 -- MAIN
 -- =============================================================================
 
@@ -318,6 +337,7 @@ main = xmonad $ withUrgencyHook NoUrgencyHook
             , layoutHook         = avoidStruts $ smartBorders $ desktopLayoutModifiers myLayouts
             , manageHook         = manageDocks <+> myManageHook
             , startupHook        = myStartupHook
+            , handleEventHook    = myTrayEventHook
             , normalBorderColor  = myNormalBorderColor
             , focusedBorderColor = myFocusedBorderColor
             , workspaces         = myWorkspaces

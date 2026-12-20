@@ -44,6 +44,7 @@ import qualified XMonad.Layout.IndependentScreens as LIS
 
 -- XMonad utilities
 import XMonad.Util.EZConfig
+import XMonad.Util.Hacks (trayAbovePanelEventHook, trayPaddingXmobarEventHook)
 import XMonad.Util.NamedActions
 import XMonad.Util.Loggers
 import XMonad.Util.NamedScratchpad
@@ -697,6 +698,23 @@ myStartupHook hostname = do
     spawn myNotifyXmonadReady
 
 -- =============================================================================
+-- TRAY PADDING
+-- =============================================================================
+
+-- xmobar spans the full screen width and stalonetray (top-right, grows
+-- leftwards) sits on top of it. Whenever the tray resizes, publish its width
+-- as <hspace=N/> in _XMONAD_TRAYPAD; xmobarrc puts %_XMONAD_TRAYPAD% at the
+-- right end of its template, so the bar always leaves exactly enough room
+-- for however many tray icons there are.
+myTrayQuery :: Query Bool
+myTrayQuery = className =? "stalonetray"
+
+myTrayEventHook :: Event -> X All
+myTrayEventHook =
+    trayPaddingXmobarEventHook myTrayQuery "_XMONAD_TRAYPAD"
+        <> trayAbovePanelEventHook myTrayQuery (appName =? "xmobar")
+
+-- =============================================================================
 -- MAIN
 -- =============================================================================
 
@@ -723,7 +741,7 @@ createMyConfig hostname =
             , layoutHook = avoidStruts $ smartBorders $ desktopLayoutModifiers myLayouts
             , manageHook = manageDocks <+> myManageHook
             , startupHook = myStartupHook hostname
-            , handleEventHook = handleStandardWork4SettleTimer
+            , handleEventHook = handleStandardWork4SettleTimer <> myTrayEventHook
             , normalBorderColor = myNormalBorderColor
             , focusedBorderColor = myFocusedBorderColor
             , workspaces = myWorkspaces hostname

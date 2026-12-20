@@ -2,7 +2,7 @@ Config { overrideRedirect = False
        , font = "xft:Sans-12"
        , bgColor = "#000000"
        , fgColor = "#ffffff"
-       , position = TopW L 90
+       , position = TopW L 100
        , lowerOnStart = True
        , hideOnStart = False
        , persistent = True
@@ -10,12 +10,13 @@ Config { overrideRedirect = False
                     , Run Date "<fc=#FFB53A>%a %b</fc> %Y-%m-%d <fc=#FFB53A>%H:%M</fc>" "date" 10
                     , Run Com "date" ["+%y-Q%q"] "quarter" 3000
                     , Run XMonadLog
+                    , Run XPropertyLog "_XMONAD_TRAYPAD"
                     , Run Com "markdown_timesheet" ["/home/fprice/Documents/Personal/Dropbox/FrederickDocuments/MarkDownDocuments.personal/personal-vault/journal/daily", "--summarize"] "timesheet" 180
 --                    , Run Com "sprint" [] "sprint" 36000
                     , Run Kbd [("us(dvorak)", "DV"), ("us", "US")]
                     ]
        , sepChar  = "%"
        , alignSep = "}{"
-       , template = " %XMonadLog% | <action=`gsimplecal` button=1>%date%</action> | <action=`CopyQuarter` button=1>%quarter%</action> | %timesheet% }{%cpu% | <action=`xkb-switch -n` button=1>%kbd%</action>"
+       , template = " %XMonadLog% | <action=`gsimplecal` button=1>%date%</action> | <action=`CopyQuarter` button=1>%quarter%</action> | %timesheet% }{%cpu% | <action=`xkb-switch -n` button=1>%kbd%</action> %_XMONAD_TRAYPAD%"
        }
 
