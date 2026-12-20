@@ -268,6 +268,7 @@
         ];
         tprice = mkHost "tprice" ./config/disko/plain.nix [
           ./config/modules/laptop.nix
+          ./config/modules/tmux.nix
           (import ./config/modules/onepassword.nix "tprice")
           { home-manager.users.tprice = import ./config/home-manager/tprice.nix; }
           {
@@ -279,6 +280,7 @@
         ];
         eric = mkHost "eric" ./config/disko/plain.nix [
           ./config/modules/laptop.nix
+          ./config/modules/tmux.nix
           { home-manager.users.eric = import ./config/home-manager/eric.nix; }
         ];
       };
