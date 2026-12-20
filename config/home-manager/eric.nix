@@ -159,7 +159,7 @@
       };
 
       initContent = ''
-        [ -f ~/.ssh/id_ed25519 ] && eval "$(keychain --quiet --eval ~/.ssh/id_ed25519)"
+        [ -f ~/.ssh/id_ed25519 ] && eval "$(keychain --quiet --noinherit --eval ~/.ssh/id_ed25519)"
 
         bindkey -v
 

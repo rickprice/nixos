@@ -34,7 +34,7 @@
       };
 
       initContent = ''
-        eval "$(keychain --quiet --eval ~/.ssh/id_ed25519)"
+        eval "$(keychain --quiet --noinherit --eval ~/.ssh/id_ed25519)"
 
         # Vi mode
         bindkey -v   # emacs keybindings (change to -v for vi)
