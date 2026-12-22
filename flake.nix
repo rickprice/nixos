@@ -67,6 +67,7 @@
               inappropriate-video-handler =
                 prev.callPackage ./config/packages/inappropriate-video-handler.nix
                   { };
+              power-mode-tray = prev.callPackage ./config/packages/power-mode-tray.nix { };
               touchpad-toggle-daemon = prev.callPackage ./config/packages/touchpad-toggle-daemon.nix { };
               tone3000-plugin = prev.callPackage ./config/packages/tone3000-plugin.nix { };
               # Hexler's 1.5.4.269 release isn't in nixpkgs yet (nixos-26.05 is

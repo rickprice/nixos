@@ -48,6 +48,7 @@ config/
     midi-daemon.nix              # MIDI routing daemon (all machines)
     umc404hd-udev.nix            # udev rules for the Behringer UMC404HD (daw and fwork)
     compressed-output.nix        # "Compressed Output" sink: compressor + limiter into the default output, e.g. Bluetooth headphones (daw)
+    daw-power.nix                # daw's power management via TLP, plus the recording mode tray icon
 NukeAndInstall.sh                # Bootstrap script (for rebuilding an existing daw install)
 ```
 
@@ -307,6 +308,17 @@ Both packages are registered in the `flake.nix` overlay and wired up for `fprice
 `fwork` also sets `powerManagement.cpuFreqGovernor = "performance"` directly in `flake.nix` and disables `power-profiles-daemon` (desktop, no battery — PPD otherwise fights the static governor and resets it back to "balanced" on every boot, which causes CPU P-state ramp-up latency and JACK xruns under sudden RT load).
 
 The LV2/LADSPA/VST3 plugin bundle (`calf`, `caps`, `guitarix`, `ladspaPlugins`, `lsp-plugins`, `sfizz-ui`, `x42-plugins`, `dragonfly-reverb`, `zam-plugins`, `volumepanningstereo-lv2` — defined as `audioPlugins` in `etc/nixos/configuration.nix`) is rebuilt from source with `-march=native -mtune=native` rather than pulled as prebuilt binaries, trading the binary cache for CPU-specific codegen on the DSP-heavy hot paths. Safe since every host builds its own config locally. `volumepanningstereo-lv2` already hardcodes `-march=native` in its upstream Makefile; the rest are pinned via a `nativeOpt` overlay helper.
+
+## Recording mode (daw)
+
+Normally daw's power follows the charger: full performance when plugged in, power saving on battery. A tray icon (`config/packages/power-mode-tray.py`, set up in `config/modules/daw-power.nix`) turns recording mode on and off with a click:
+
+| Icon | Recording | Audio apps | Power |
+|---|---|---|---|
+| grey ring | off (default) | stopped | follows the charger |
+| red dot | on | running | full, even if the charger is pulled |
+
+The icon follows `audio-apps.target`, so `audio-on` and `audio-off` in a terminal do the same as a click. Connecting or pulling the charger never starts or stops the audio apps. Hover over the icon, or run `tlpctl get`, to see the current power profile.
 
 ## Virtualisation (KVM/QEMU)
 
