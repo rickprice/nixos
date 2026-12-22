@@ -149,6 +149,7 @@
             ./config/modules/umc404hd-udev.nix
             ./config/modules/umc404hd-pipewire.nix
             ./config/modules/zoom-h6-pipewire.nix
+            ./config/modules/compressed-output.nix
             (import ./config/modules/onepassword.nix "fprice")
             musnix.nixosModules.musnix
             ./config/modules/musnix-audio.nix
