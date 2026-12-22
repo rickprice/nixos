@@ -166,6 +166,7 @@
               home-manager.users.fprice.systemd.user.targets.audio-apps.Install.WantedBy = lib.mkForce [ ];
             })
             ./config/modules/daw-power.nix
+            ./config/modules/intel-video.nix
             {
               # daw (IdeaPad 3 15ITL6, Tiger Lake) has Intel VMD enabled in the
               # BIOS, which puts the NVMe drive behind the VMD controller. The
@@ -269,6 +270,7 @@
         ];
         tprice = mkHost "tprice" ./config/disko/plain.nix [
           ./config/modules/laptop.nix
+          ./config/modules/intel-video.nix
           ./config/modules/tmux.nix
           (import ./config/modules/onepassword.nix "tprice")
           { home-manager.users.tprice = import ./config/home-manager/tprice.nix; }
@@ -281,6 +283,7 @@
         ];
         eric = mkHost "eric" ./config/disko/plain.nix [
           ./config/modules/laptop.nix
+          ./config/modules/intel-video.nix
           ./config/modules/tmux.nix
           { home-manager.users.eric = import ./config/home-manager/eric.nix; }
         ];
