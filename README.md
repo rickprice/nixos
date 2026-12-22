@@ -45,6 +45,7 @@ config/
     virtualisation.nix           # libvirtd + virt-manager + qemu, KVM (fwork only)
     midi-daemon.nix              # MIDI routing daemon (all machines)
     umc404hd-udev.nix            # udev rules for the Behringer UMC404HD (daw and fwork)
+    compressed-output.nix        # "Compressed Output" sink: compressor + limiter into the default output, e.g. Bluetooth headphones (daw)
 NukeAndInstall.sh                # Bootstrap script (for rebuilding an existing daw install)
 ```
 
