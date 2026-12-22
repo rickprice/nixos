@@ -47,6 +47,7 @@ config/
     midi-daemon.nix              # MIDI routing daemon (all machines)
     umc404hd-udev.nix            # udev rules for the Behringer UMC404HD (daw and fwork)
     compressed-output.nix        # "Compressed Output" sink: compressor + limiter into the default output, e.g. Bluetooth headphones (daw)
+    daw-power.nix                # daw's power management via TLP, with Regular and Recording modes switched from a tray icon
 NukeAndInstall.sh                # Bootstrap script (for rebuilding an existing daw install)
 ```
 
@@ -306,6 +307,17 @@ Both packages are registered in the `flake.nix` overlay and wired up for `fprice
 `fwork` also sets `powerManagement.cpuFreqGovernor = "performance"` directly in `flake.nix` and disables `power-profiles-daemon` (desktop, no battery — PPD otherwise fights the static governor and resets it back to "balanced" on every boot, which causes CPU P-state ramp-up latency and JACK xruns under sudden RT load).
 
 The LV2/LADSPA/VST3 plugin bundle (`calf`, `caps`, `guitarix`, `ladspaPlugins`, `lsp-plugins`, `sfizz-ui`, `x42-plugins`, `dragonfly-reverb`, `zam-plugins`, `volumepanningstereo-lv2` — defined as `audioPlugins` in `etc/nixos/configuration.nix`) is rebuilt from source with `-march=native -mtune=native` rather than pulled as prebuilt binaries, trading the binary cache for CPU-specific codegen on the DSP-heavy hot paths. Safe since every host builds its own config locally. `volumepanningstereo-lv2` already hardcodes `-march=native` in its upstream Makefile; the rest are pinned via a `nativeOpt` overlay helper.
+
+## Power modes (daw)
+
+daw has two power modes, switched from a tray icon (`config/packages/power-mode-tray.py`, set up in `config/modules/daw-power.nix`). Left-click toggles, right-click opens a menu.
+
+| Mode | Icon | Default when | TLP profile |
+|---|---|---|---|
+| Regular | grey ring | on battery | `balanced` |
+| Recording | red dot | plugged in | `performance` |
+
+The default is applied at boot and whenever the charger is connected or pulled, so unplugging while in Recording goes back to Regular; click the icon to stay in Recording on battery. A mode picked by hand lasts until the next charger change or reboot. From a terminal, `tlpctl get` shows the current profile, and `tlpctl performance` / `tlpctl balanced` switch it. Recording mode only changes power settings; the audio apps are still started separately with `audio-on`.
 
 ## Virtualisation (KVM/QEMU)
 
