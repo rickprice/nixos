@@ -41,6 +41,7 @@ config/
     xmonad-eric.hs               # XMonad config for eric
   modules/
     laptop.nix                   # Laptop power management via TLP (daw, tprice, eric); performance on AC, powersave on battery
+    lid-hibernate.nix            # Hibernate on lid close (daw, tprice, eric)
     intel-video.nix              # Intel VA-API driver for hardware video decoding (daw, tprice, eric)
     syncthing.nix                # Syncthing firewall ports (fwork only); device IDs documented here
     virtualisation.nix           # libvirtd + virt-manager + qemu, KVM (fwork only)

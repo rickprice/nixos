@@ -166,6 +166,7 @@
               home-manager.users.fprice.systemd.user.targets.audio-apps.Install.WantedBy = lib.mkForce [ ];
             })
             ./config/modules/daw-power.nix
+            ./config/modules/lid-hibernate.nix
             ./config/modules/intel-video.nix
             {
               # daw (IdeaPad 3 15ITL6, Tiger Lake) has Intel VMD enabled in the
@@ -270,6 +271,7 @@
         ];
         tprice = mkHost "tprice" ./config/disko/plain.nix [
           ./config/modules/laptop.nix
+          ./config/modules/lid-hibernate.nix
           ./config/modules/intel-video.nix
           ./config/modules/tmux.nix
           (import ./config/modules/onepassword.nix "tprice")
@@ -283,6 +285,7 @@
         ];
         eric = mkHost "eric" ./config/disko/plain.nix [
           ./config/modules/laptop.nix
+          ./config/modules/lid-hibernate.nix
           ./config/modules/intel-video.nix
           ./config/modules/tmux.nix
           { home-manager.users.eric = import ./config/home-manager/eric.nix; }
