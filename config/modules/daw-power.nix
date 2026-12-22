@@ -1,17 +1,16 @@
 { pkgs, ... }:
 {
   # daw is a laptop (IdeaPad 3 15ITL6, i5-1135G7) that's normally only used for
-  # recording when it's plugged into the wall. It has two power modes:
+  # recording when it's plugged into the wall. Normally TLP picks the power
+  # profile: "balanced" (power saving) on battery, "performance" on the charger.
   #
-  #   Regular    normal laptop power saving; the default on battery
-  #   Recording  full performance; the default when plugged in
+  # The tray icon (power-mode-tray) turns recording on and off: it starts or
+  # stops the audio apps (audio-apps.target), and holds full performance while
+  # they run, even if the charger is pulled.
   #
-  # TLP picks the default when the charger is connected or pulled and at boot,
-  # and the tray icon (power-mode-tray) switches by hand in between. Recording
-  # is TLP's "performance" profile and Regular its "balanced" profile. TLP
-  # names their settings after the power source, but they belong to the
-  # profile: _ON_AC is Recording and _ON_BAT is Regular, whichever way the
-  # mode was chosen.
+  # TLP names the settings after the power source, but they belong to the
+  # profile: _ON_AC is performance and _ON_BAT is balanced, so recording on
+  # battery uses the _ON_AC ones.
   #
   # musnix sets powerManagement.cpuFreqGovernor = "performance". With TLP
   # enabled, NixOS turns off its own cpufreq service and only passes that
@@ -26,9 +25,8 @@
     pd.enable = true;
 
     settings = {
-      # Follow the charger, but leave a mode picked by hand alone until the
-      # charger is next connected or pulled. These are TLP's defaults, spelled
-      # out because the two modes depend on them.
+      # Follow the charger. These are TLP's defaults, spelled out because
+      # power-mode-tray depends on them.
       TLP_AUTO_SWITCH = 2;
       TLP_PROFILE_AC = "PRF";
       TLP_PROFILE_BAT = "BAL";
@@ -45,7 +43,8 @@
       PLATFORM_PROFILE_ON_AC = "performance";
       PLATFORM_PROFILE_ON_BAT = "low-power";
 
-      # No link power saving while recording, so PCIe/NVMe wakeups don't add latency.
+      # No link power saving at full performance, so PCIe/NVMe wakeups don't
+      # add latency.
       PCIE_ASPM_ON_AC = "performance";
       PCIE_ASPM_ON_BAT = "powersupersave";
       RUNTIME_PM_ON_AC = "on";
@@ -60,9 +59,10 @@
     };
   };
 
+  # Uses UPower (enabled by Plasma) to tell whether the laptop is on battery.
   home-manager.users.fprice.systemd.user.services.power-mode-tray = {
     Unit = {
-      Description = "Regular/Recording power mode tray icon";
+      Description = "Recording mode tray icon";
       After = [
         "graphical-session.target"
         "stalonetray.service"

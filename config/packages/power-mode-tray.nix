@@ -32,7 +32,7 @@ stdenvNoCC.mkDerivation {
   '';
 
   meta = {
-    description = "Tray icon that switches TLP between a regular and a recording power mode";
+    description = "Tray icon that starts and stops the audio apps and holds full power meanwhile";
     mainProgram = "power-mode-tray";
     platforms = lib.platforms.linux;
   };
