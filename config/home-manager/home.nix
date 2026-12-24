@@ -16,6 +16,7 @@ _:
     ./fprice/tmux.nix
     ./fprice/session-variables.nix
     ./fprice/mime-apps.nix
+    ./image-viewer.nix
     ./fprice/wired.nix
     ./fprice/meteo-qt.nix
     ./fprice/chrome.nix
