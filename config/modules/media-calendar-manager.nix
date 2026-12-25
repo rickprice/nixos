@@ -19,7 +19,7 @@
 # media-calendar-manager[-dev]` is how a code change gets deployed -- this is
 # a personal dev webapp, not something that needs a reproducible Nix
 # derivation of the Rust build.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
   host = "fwork.tailae9398.ts.net";
 
@@ -225,6 +225,60 @@ in
         };
       };
     };
+
+  # `mcm-build [checkout]`: the deploy build for either instance (run as fprice
+  # in its checkout, then `systemctl restart media-calendar-manager[-dev]`).
+  #
+  # The binary runs straight from target/, but links against LibRaw, lcms2,
+  # glibc etc. from the repo's `nix develop` shell -- store paths nothing else
+  # keeps alive, so a `nix-collect-garbage` could delete them out from under
+  # the running service (the app's docs/nginx-passkeys.md warns about this).
+  # After building, this registers exactly the interpreter + RPATH store paths
+  # the new binary uses as indirect GC roots under target/gcroots/, replacing
+  # the previous build's (stale ones in /nix/var/nix/gcroots/auto are dropped
+  # by the GC itself once their link is gone).
+  #
+  # Also bakes in the build-command gotchas: SQLX_OFFLINE (no DB role for
+  # fprice; the repo ships a .sqlx/ cache), no inherited DATABASE_URL, and
+  # touching main.rs so a migrations-only change is still re-embedded by
+  # sqlx::migrate!().
+  environment.systemPackages = [
+    (pkgs.writeShellApplication {
+      name = "mcm-build";
+      runtimeInputs = [
+        config.nix.package
+        pkgs.coreutils
+        pkgs.patchelf
+      ];
+      text = ''
+        cd "''${1:-.}"
+        [[ -f Cargo.toml && -f flake.nix ]] || {
+          echo "mcm-build: $PWD is not a media-calendar-manager checkout" >&2
+          exit 1
+        }
+
+        touch src/main.rs
+        env -u DATABASE_URL SQLX_OFFLINE=true nix develop --command cargo build --release
+
+        bin=target/release/media-calendar-manager
+        roots=target/gcroots
+        rm -rf "$roots"
+        mkdir -p "$roots"
+
+        declare -A seen=()
+        IFS=: read -ra entries <<<"$(patchelf --print-interpreter "$bin"):$(patchelf --print-rpath "$bin")"
+        for entry in "''${entries[@]}"; do
+          [[ $entry == /nix/store/* ]] || continue
+          # /nix/store/<hash>-<name>/lib/... -> /nix/store/<hash>-<name>
+          path=/nix/store/$(cut -d/ -f4 <<<"$entry")
+          [[ -z ''${seen[$path]+x} ]] || continue
+          seen[$path]=1
+          nix-store --add-root "$roots/''${path#/nix/store/}" --realise "$path" >/dev/null
+        done
+        echo "mcm-build: built $PWD/$bin; GC roots: ''${#seen[@]} store paths under $roots/"
+      '';
+    })
+  ];
 
   # NGINX reads the Tailscale cert's key via this group (tailscale-cert.nix
   # makes key.pem group-readable by it).
