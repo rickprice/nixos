@@ -63,6 +63,9 @@
       # Internet
       google-chrome
 
+      # Games: Minecraft Java Edition launcher (the official one isn't packaged)
+      prismlauncher
+
       # XMonad window manager utilities
       arandr
       (feh.override { inherit imlib2Full; })
