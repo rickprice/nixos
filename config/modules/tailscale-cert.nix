@@ -8,9 +8,9 @@
 #
 # This issues/renews the cert to disk at /var/lib/tailscale-certs, group-reads
 # the key out to the "tailscale-certs" group (the key starts out root-only;
-# the webapp in media-calendar-manager.nix joins this group to read it without
-# running as root), and restarts the webapp after each renewal so it picks up
-# the new files.
+# NGINX, set up in media-calendar-manager.nix, joins this group to read it
+# without running as root), and reloads NGINX after each renewal so it picks
+# up the new files.
 { pkgs, ... }:
 {
   users.groups.tailscale-certs = { };
@@ -31,19 +31,19 @@
           "$dns_name"
       '';
       # The cert is public by nature, but the key defaults to root-only
-      # (0600). Group-read it so the webapp can load it without running as
-      # root, then restart the webapp so a renewed cert actually gets used.
-      # try-restart (not restart): a no-op if the webapp unit isn't active,
-      # and `|| true` keeps a future removal of that unit from breaking this
-      # timer. --no-block is load-bearing, not just a nicety: on a switch
-      # that activates both units for the first time together, a *blocking*
-      # try-restart here deadlocks against media-calendar-manager.service's
-      # own start job, which is ordered to wait on this unit finishing.
+      # (0600). Group-read it so NGINX can load it without running as root,
+      # then reload NGINX so a renewed cert actually gets used.
+      # try-reload-or-restart: a no-op if NGINX isn't active, and `|| true`
+      # keeps a future removal of that unit from breaking this timer.
+      # --no-block is load-bearing, not just a nicety: on a switch that
+      # activates both units for the first time together, a *blocking* call
+      # here deadlocks against nginx.service's own start job, which is
+      # ordered to wait on this unit finishing.
       ExecStartPost = pkgs.writeShellScript "tailscale-cert-post" ''
         set -euo pipefail
         chgrp tailscale-certs /var/lib/tailscale-certs/key.pem
         chmod 640 /var/lib/tailscale-certs/key.pem
-        ${pkgs.systemd}/bin/systemctl --no-block try-restart media-calendar-manager.service || true
+        ${pkgs.systemd}/bin/systemctl --no-block try-reload-or-restart nginx.service || true
       '';
     };
   };
