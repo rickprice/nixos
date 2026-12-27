@@ -353,6 +353,26 @@ journalctl -u media-calendar-manager.service -u media-calendar-manager-dev.servi
 
 Each checkout's `.env` (used for running `sqlx migrate run`/`sqlx-cli` by hand, and for the `sqlx` compile-time query macros) points at the same Unix socket the systemd service uses (`postgres:///<dbname>?host=/run/postgresql`), not a superuser TCP connection — running migrations as the `postgres` superuser instead left tables owned by `postgres`, which the service's unprivileged role then couldn't read or write. Postgres only listens on the socket (`enableTCPIP = false`), so running `sqlx-cli` by hand needs the matching OS user: `sudo -u media_calendar_manager <cmd>` (prod) or `sudo -u media_calendar_manager_dev <cmd>` (dev).
 
+### Collation version mismatch warning
+
+After a glibc update (i.e. a `nixpkgs` bump), the services log `WARN sqlx::postgres::notice: database "<db>" has a collation version mismatch`. glibc changed its text sort order, so indexes on text columns may be ordered under the old rules. Every database on the server is affected, not just the one in the warning. Rebuild the indexes and then record the new version, as the `postgres` superuser:
+
+```bash
+for db in $(sudo -u postgres psql -Atc "select datname from pg_database where datallowconn"); do
+  echo "== $db"
+  sudo -u postgres psql -d "$db" -c "REINDEX DATABASE \"$db\"" \
+                                 -c "ALTER DATABASE \"$db\" REFRESH COLLATION VERSION"
+done
+```
+
+`REINDEX DATABASE` blocks writes to each table while it rebuilds that table's indexes, so run it when nothing is writing to prod. No service restart is needed. To verify, both version columns should match on every row:
+
+```bash
+sudo -u postgres psql -Atc "select datname, datcollversion, pg_database_collation_actual_version(oid) from pg_database"
+```
+
+The `relation ... already exists, skipping` lines logged next to that warning are normal notices from the migration and session-store setup, not problems.
+
 ## Updating inputs
 
 ```bash
