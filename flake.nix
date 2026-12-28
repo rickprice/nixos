@@ -24,6 +24,12 @@
       url = "github:musnix/musnix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    claude-desktop = {
+      url = "github:aaddrick/claude-desktop-debian";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -34,6 +40,7 @@
       plasma-manager,
       disko,
       musnix,
+      claude-desktop,
       ...
     }:
     let
@@ -244,6 +251,7 @@
           ./config/modules/postgresql.nix
           ./config/modules/tailscale-cert.nix
           ./config/modules/media-calendar-manager.nix
+          (import ./config/modules/claude-desktop.nix claude-desktop)
           # sqlx-cli: runs `sqlx migrate run` against the Axum webapp's
           # Postgres schema during development. fwork-only, alongside
           # postgresql.nix above.

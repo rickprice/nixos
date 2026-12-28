@@ -44,6 +44,7 @@ config/
     lid-hibernate.nix            # Hibernate on lid close (daw, tprice, eric)
     intel-video.nix              # Intel VA-API driver for hardware video decoding (daw, tprice, eric)
     syncthing.nix                # Syncthing firewall ports (fwork only); device IDs documented here
+    claude-desktop.nix           # Claude Desktop from a community flake (fwork only)
     virtualisation.nix           # libvirtd + virt-manager + qemu, KVM (fwork only)
     midi-daemon.nix              # MIDI routing daemon (all machines)
     umc404hd-udev.nix            # udev rules for the Behringer UMC404HD (daw and fwork)
@@ -378,5 +379,6 @@ The `relation ... already exists, skipping` lines logged next to that warning ar
 ```bash
 nix flake update          # update all inputs
 nix flake update nixpkgs  # update only nixpkgs
+nix flake update claude-desktop  # update only Claude Desktop (fwork)
 sudo nixos-rebuild boot --flake /etc/nixos#<hostname>   # then reboot to apply
 ```
