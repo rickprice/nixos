@@ -2,16 +2,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "midi-daemon";
-  version = "0.9.8";
+  version = "0.9.9";
 
   src = fetchFromGitHub {
     owner = "rickprice";
     repo = "midi-daemon";
     rev = "v${version}";
-    hash = "sha256-fjoEGYVbKveLU50WMxKgDKlruW5iVuYgsjY8k9W6L0s=";
+    hash = "sha256-n7rqlV5myVeJdcqcyH5UtAnvDnXr9N6CaSJhFbM0sLk=";
   };
 
-  cargoHash = "sha256-dBwjstSCX0Etfq1bl7b6+9xduVJmPovsMJYieVfoWOA=";
+  cargoHash = "sha256-DvNsMb7XpZBb+Ci+AjrHD6ZNjTTEoLqyVICjmuII1zE=";
 
   # Timer tests spawn real-time threads that time out in the Nix sandbox
   doCheck = false;
