@@ -49,11 +49,6 @@ function on_startup()
     if state.running ~= nil then running = state.running end
 end
 
--- Called on graceful shutdown (SIGTERM / systemctl stop).
-function on_shutdown()
-    save_state({ bpm = get_bpm(), running = running })
-end
-
 local function flush_notes()
     for _, evs in pairs(note_off_at) do
         for _, ev in ipairs(evs) do
@@ -61,6 +56,12 @@ local function flush_notes()
         end
     end
     note_off_at = {}
+end
+
+-- Called when the service stops and before this script is reloaded.
+function on_shutdown()
+    flush_notes()  -- the pending note-offs would never be sent
+    save_state({ bpm = get_bpm(), running = running })
 end
 
 local function set_running(state)
