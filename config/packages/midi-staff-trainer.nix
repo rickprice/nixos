@@ -3,16 +3,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "midi-staff-trainer";
-  version = "0.4.14";
+  version = "0.4.15";
 
   src = fetchFromGitHub {
     owner = "rickprice";
     repo = "midi-staff-trainer";
     rev = "v${version}";
-    hash = "sha256-ODMmgQRm64zan+BiH/2Rqcv5Dei2dtpNLRGocgYJ2y0=";
+    hash = "sha256-erEI3bqQjbMG1UJVOEMYXpKT0rESDfvcEm+3PxtHPB4=";
   };
 
-  cargoHash = "sha256-uHy/mHerB32lmPjJlhLZaHSfzKojWZcfy6WytEjaqHg=";
+  cargoHash = "sha256-D7dLVDNsB+IYm1iCP9g+d3VQU2d+o+1amTDqavx1Pyo=";
 
   doCheck = false;
 
