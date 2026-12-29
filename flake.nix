@@ -1,5 +1,5 @@
 {
-  description = "NixOS configuration for daw, tprice, and eric";
+  description = "NixOS configuration for daw, fwork, tprice, eric, and eric2";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -103,7 +103,7 @@
         }
         {
           # Only useGlobalPkgs/useUserPackages/sharedModules here -- `users`
-          # is set per-host below (daw/fwork, tprice, eric) so each host's
+          # is set per-host below (daw/fwork, tprice, eric/eric2) so each host's
           # closure only builds its own user's home-manager profile, not
           # every other host's user as well.
           home-manager = {
@@ -299,6 +299,12 @@
           ./config/modules/tmux.nix
           { home-manager.users.eric = import ./config/home-manager/eric.nix; }
         ];
+        # Second laptop that follows eric: it is eric's whole configuration with
+        # only the hostname replaced, so every change to eric applies here too.
+        # mkOverride 40 beats the mkForce (50) that mkHost sets the name with.
+        eric2 = self.nixosConfigurations.eric.extendModules {
+          modules = [ ({ lib, ... }: { networking.hostName = lib.mkOverride 40 "eric2"; }) ];
+        };
       };
     };
 }
