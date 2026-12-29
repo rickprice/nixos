@@ -9,6 +9,7 @@ My NixOS configuration (flake-based)
 | fwork    | Desktop | fprice  | Dvorak   | Yes (LUKS)      |
 | tprice   | Laptop  | tprice  | QWERTY   | No              |
 | eric     | Laptop  | eric    | QWERTY   | No              |
+| eric2    | Laptop  | eric    | QWERTY   | No              |
 
 ## Structure
 
@@ -20,13 +21,13 @@ etc/nixos/
 config/
   disko/
     encrypted.nix                # Disk layout for daw and fwork (LUKS + ext4 on /dev/nvme0n1)
-    plain.nix                    # Disk layout for tprice and eric (plain ext4 on /dev/nvme0n1)
+    plain.nix                    # Disk layout for tprice, eric and eric2 (plain ext4 on /dev/nvme0n1)
   home-manager/
     home.nix                     # Home Manager config for fprice (daw, fwork); gtk.css calendar 150%
     non-fprice.nix               # Non suite (non-mixer-xt, non-timeline-xt) for fprice (daw, fwork only)
     syncthing-fprice.nix         # Syncthing service + package for fprice (fwork only)
     tprice.nix                   # Home Manager config for tprice; gtk.css calendar 150%
-    eric.nix                     # Home Manager config for eric
+    eric.nix                     # Home Manager config for eric (eric, eric2)
   packages/
     non-mixer-xt.nix             # Custom package: Stazed's non-mixer-xt (not in nixpkgs)
     non-timeline-xt.nix          # Custom package: Stazed's non-timeline-xt (not in nixpkgs)
@@ -34,15 +35,15 @@ config/
   xmobar/
     xmobarrc                     # xmobar config for fprice; date/time click opens gsimplecal
     xmobarrc-tprice              # xmobar config for tprice; date/time click opens gsimplecal
-    xmobarrc-eric                # xmobar config for eric
+    xmobarrc-eric                # xmobar config for eric (eric, eric2)
   xmonad/
     xmonad.hs                    # XMonad config for fprice (fwork, daw)
     xmonad-tprice.hs             # XMonad config for tprice
-    xmonad-eric.hs               # XMonad config for eric
+    xmonad-eric.hs               # XMonad config for eric (eric, eric2)
   modules/
-    laptop.nix                   # Laptop power management via TLP (daw, tprice, eric); performance on AC, powersave on battery
-    lid-hibernate.nix            # Hibernate on lid close (daw, tprice, eric)
-    intel-video.nix              # Intel VA-API driver for hardware video decoding (daw, tprice, eric)
+    laptop.nix                   # Laptop power management via TLP (daw, tprice, eric, eric2); performance on AC, powersave on battery
+    lid-hibernate.nix            # Hibernate on lid close (daw, tprice, eric, eric2)
+    intel-video.nix              # Intel VA-API driver for hardware video decoding (daw, tprice, eric, eric2)
     syncthing.nix                # Syncthing firewall ports (fwork only); device IDs documented here
     claude-desktop.nix           # Claude Desktop from a community flake (fwork only)
     virtualisation.nix           # libvirtd + virt-manager + qemu, KVM (fwork only)
@@ -94,7 +95,7 @@ exit
 sudo nix run --extra-experimental-features 'nix-command flakes' github:nix-community/disko -- --mode disko /tmp/nixos/config/disko/encrypted.nix
 ```
 
-**For tprice or eric** (no encryption):
+**For tprice, eric or eric2** (no encryption):
 ```bash
 sudo nix run --extra-experimental-features 'nix-command flakes' github:nix-community/disko -- --mode disko /tmp/nixos/config/disko/plain.nix
 ```
@@ -110,7 +111,7 @@ Disko formats a 16 GB swap partition (or LVM logical volume for the encrypted la
 sudo swapon /dev/vg/swap
 ```
 
-**For tprice or eric** (plain — partition):
+**For tprice, eric or eric2** (plain — partition):
 ```bash
 sudo swapon /dev/nvme0n1p2
 ```
@@ -126,7 +127,7 @@ Failing to completely (never) disable automatic suspend causes the machine to ha
 
 ### 7. Install NixOS
 
-Replace `<hostname>` with `daw`, `fwork`, `tprice`, or `eric`. The `--option` flags limit parallelism to match what the installed config enforces, preventing OOM kills during the build:
+Replace `<hostname>` with `daw`, `fwork`, `tprice`, `eric`, or `eric2`. The `--option` flags limit parallelism to match what the installed config enforces, preventing OOM kills during the build:
 ```bash
 sudo nixos-install --flake /tmp/nixos#<hostname>
 ```
@@ -140,7 +141,7 @@ sudo nixos-enter --root /mnt
 passwd fprice    # on daw or fwork
 # or:
 passwd tprice    # on tprice
-passwd eric      # on eric
+passwd eric      # on eric or eric2
 exit
 ```
 
@@ -188,7 +189,7 @@ Open the printed login link in a browser and sign in to add this machine to the 
 
 ### 13. Pair Syncthing (fwork only)
 
-`daw`, `tprice`, and `eric` don't run Syncthing (see [Syncthing](#syncthing)). On `fwork`, the service starts automatically but needs this machine's device ID added to the devices it should sync with:
+`daw`, `tprice`, `eric`, and `eric2` don't run Syncthing (see [Syncthing](#syncthing)). On `fwork`, the service starts automatically but needs this machine's device ID added to the devices it should sync with:
 ```bash
 syncthing cli config system status | grep myID
 ```
@@ -225,7 +226,7 @@ sudo nixos-install --flake /tmp/nixos#<hostname>
 
 - `flake.nix` pins nixpkgs (`nixos-26.05`), home-manager (`release-26.05`), plasma-manager, and disko.
 - Home Manager runs as a NixOS module — no separate `home-manager switch` needed.
-- Disk layouts are declared in `config/disko/` and applied at install time. All machines use `/dev/nvme0n1`. Each layout sets `resumeDevice = true` on the swap so disko wires up `boot.resumeDevice` to the actual device node — no manual override needed in `flake.nix`. `encrypted.nix` is used by `daw` and `fwork`; `plain.nix` by `tprice` and `eric`.
+- Disk layouts are declared in `config/disko/` and applied at install time. All machines use `/dev/nvme0n1`. Each layout sets `resumeDevice = true` on the swap so disko wires up `boot.resumeDevice` to the actual device node — no manual override needed in `flake.nix`. `encrypted.nix` is used by `daw` and `fwork`; `plain.nix` by `tprice`, `eric`, and `eric2`.
 - `NukeAndInstall.sh` symlinks the repo root to `/etc/nixos` so `flake.nix` is available at `/etc/nixos/flake.nix`.
 - `hardware-configuration.nix` contains kernel modules suited to Intel NVMe hardware. If a machine has significantly different hardware, run `nixos-generate-config --no-filesystems` on it after install and commit the result.
 

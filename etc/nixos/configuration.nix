@@ -63,12 +63,17 @@ let
     else
       [ ];
 
-  # This config is shared across every host (daw, fwork, tprice, eric), but
+  # This config is shared across every host (daw, fwork, tprice, eric, eric2), but
   # each host's graphical session belongs to a different primary user.
   autorandrPrimaryUser =
     if config.networking.hostName == "tprice" then
       "tprice"
-    else if config.networking.hostName == "eric" then
+    else if
+      builtins.elem config.networking.hostName [
+        "eric"
+        "eric2"
+      ]
+    then
       "eric"
     else
       "fprice";

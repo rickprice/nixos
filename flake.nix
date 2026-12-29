@@ -1,5 +1,5 @@
 {
-  description = "NixOS configuration for daw, tprice, and eric";
+  description = "NixOS configuration for daw, fwork, tprice, eric, and eric2";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -103,7 +103,7 @@
         }
         {
           # Only useGlobalPkgs/useUserPackages/sharedModules here -- `users`
-          # is set per-host below (daw/fwork, tprice, eric) so each host's
+          # is set per-host below (daw/fwork, tprice, eric/eric2) so each host's
           # closure only builds its own user's home-manager profile, not
           # every other host's user as well.
           home-manager = {
@@ -293,6 +293,15 @@
           }
         ];
         eric = mkHost "eric" ./config/disko/plain.nix [
+          ./config/modules/laptop.nix
+          ./config/modules/lid-hibernate.nix
+          ./config/modules/intel-video.nix
+          ./config/modules/tmux.nix
+          { home-manager.users.eric = import ./config/home-manager/eric.nix; }
+        ];
+        # Second laptop set up like eric, for the same user; only the hostname
+        # differs. Keep this module list in step with eric's.
+        eric2 = mkHost "eric2" ./config/disko/plain.nix [
           ./config/modules/laptop.nix
           ./config/modules/lid-hibernate.nix
           ./config/modules/intel-video.nix
