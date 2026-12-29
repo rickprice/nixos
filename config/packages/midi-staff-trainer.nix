@@ -1,18 +1,18 @@
 { lib, rustPlatform, fetchFromGitHub, pkg-config, makeWrapper, alsa-lib, libGL, libxkbcommon, wayland,
-  libx11, libxcursor, libxrandr, libxi, versionCheckHook }:
+  libx11, libxcursor, libxrandr, libxi, dbus, fontconfig, versionCheckHook }:
 
 rustPlatform.buildRustPackage rec {
   pname = "midi-staff-trainer";
-  version = "0.4.16";
+  version = "0.4.17";
 
   src = fetchFromGitHub {
     owner = "rickprice";
     repo = "midi-staff-trainer";
     rev = "v${version}";
-    hash = "sha256-zg9uM5UfG4SZKdkSp39XlJUHugui5trdJFcC1xU/U4w=";
+    hash = "sha256-nIFALjMbBCKtQDkngNOhatbwU5jmDqSC5uYftORhQMk=";
   };
 
-  cargoHash = "sha256-BffD+8jgCFWEFISxu2nobN1yXvFLtT/zL7Num26al4k=";
+  cargoHash = "sha256-FyyfBSrfux296NCKtYL5ExXKHfCD4K4FcbzLyg+ACOM=";
 
   doCheck = false;
 
@@ -29,12 +29,16 @@ rustPlatform.buildRustPackage rec {
     libxi
   ];
 
+  # All loaded with dlopen at run time: dbus opens the file picker,
+  # fontconfig finds fonts for characters the built-in ones lack.
   postInstall = ''
     wrapProgram $out/bin/midi-staff-trainer \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [
         libxkbcommon
         libGL
         wayland
+        dbus
+        fontconfig
       ]}
   '';
 
