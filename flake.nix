@@ -299,15 +299,12 @@
           ./config/modules/tmux.nix
           { home-manager.users.eric = import ./config/home-manager/eric.nix; }
         ];
-        # Second laptop set up like eric, for the same user; only the hostname
-        # differs. Keep this module list in step with eric's.
-        eric2 = mkHost "eric2" ./config/disko/plain.nix [
-          ./config/modules/laptop.nix
-          ./config/modules/lid-hibernate.nix
-          ./config/modules/intel-video.nix
-          ./config/modules/tmux.nix
-          { home-manager.users.eric = import ./config/home-manager/eric.nix; }
-        ];
+        # Second laptop that follows eric: it is eric's whole configuration with
+        # only the hostname replaced, so every change to eric applies here too.
+        # mkOverride 40 beats the mkForce (50) that mkHost sets the name with.
+        eric2 = self.nixosConfigurations.eric.extendModules {
+          modules = [ ({ lib, ... }: { networking.hostName = lib.mkOverride 40 "eric2"; }) ];
+        };
       };
     };
 }
