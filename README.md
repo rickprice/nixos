@@ -267,6 +267,17 @@ Mount points by user:
 
 The service starts automatically on login once configured.
 
+## Backing up to the external drive
+
+`BackupComputer` (`config/scripts/BackupComputer.sh`, daw and fwork) copies `/etc`, `/home` and all of Dropbox to the drive mounted at `/run/media/fprice/Backup`. Run it by hand, without sudo:
+
+```bash
+BackupComputer --dry-run   # show what would be copied and deleted
+BackupComputer
+```
+
+Dropbox goes to `home/fprice/Documents/Personal/Dropbox` on the drive. By default, files deleted from the computer or Dropbox are also deleted from the drive; the comments at the top of the script say how to turn that off.
+
 ## Tailscale and DNS
 
 Tailscale is enabled on all machines (`services.tailscale.enable`). DNS is handled by `systemd-resolved` (`services.resolved.enable`).
