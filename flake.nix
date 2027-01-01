@@ -297,6 +297,7 @@
           ./config/modules/lid-hibernate.nix
           ./config/modules/intel-video.nix
           ./config/modules/tmux.nix
+          ./config/modules/minecraft-server.nix
           { home-manager.users.eric = import ./config/home-manager/eric.nix; }
         ];
         # Second laptop that follows eric: it is eric's whole configuration with
